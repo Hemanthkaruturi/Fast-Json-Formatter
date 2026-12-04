@@ -59,3 +59,27 @@ test("spec §7: a file that cannot be read shows a message and can be replaced",
   await page.getByRole("button", { name: "Check JSON" }).click();
   await expect(page.locator("#result")).toContainText("Valid");
 });
+
+test("AC-14: an opened file of 5 MB or less shows its text in the input box", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#file-input").setInputFiles({
+    name: "small.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"name": "Ada"}'),
+  });
+  await expect(page.locator("#input-text")).toHaveValue('{"name": "Ada"}');
+  await expect(page.locator("#file-name")).toHaveText("small.json");
+});
+
+test("AC-15: an opened file over 5 MB leaves the input box empty and shows its name", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#file-input").setInputFiles({
+    name: "large.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(`[${"1, ".repeat(2_000_000)}1]`),
+  });
+  await expect(page.locator("#file-name")).toHaveText("large.json");
+  await expect(page.locator("#input-text")).toHaveValue("");
+});

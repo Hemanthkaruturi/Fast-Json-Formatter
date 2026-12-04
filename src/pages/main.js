@@ -15,6 +15,7 @@ import { resetCurrent, runAction } from "./feedback.js";
 
 const MAX_BYTES = 100 * 1024 * 1024; // matches the core's limit
 const SHOW_LIMIT_BYTES = 5 * 1024 * 1024; // larger results are download only (FR-6)
+const READ_FAILURE = "Could not read the file. Pick another file.";
 
 const input = document.getElementById("input-text");
 const fileInput = document.getElementById("file-input");
@@ -186,7 +187,7 @@ async function readSource() {
       name: currentFile.name,
     };
   } catch {
-    return { failure: "Could not read the file. Pick another file." };
+    return { failure: READ_FAILURE };
   }
 }
 
@@ -277,12 +278,26 @@ input.addEventListener("input", () => {
 });
 
 // Opening a file only loads it; the check runs when the user presses Check JSON (spec 001, amended).
-fileInput.addEventListener("change", () => {
-  currentFile = fileInput.files[0] ?? null;
+// A file of 5 MB or less also shows its text in the input box (spec 001 FR-2); larger files leave it empty.
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files[0] ?? null;
+  currentFile = file;
   // The picker's own "file chosen" text is hidden with the input, so the page shows the name (spec 007).
-  fileNameText.textContent = currentFile ? currentFile.name : "";
+  fileNameText.textContent = file ? file.name : "";
   clearOutput();
   resetCurrent();
+  if (file === null) return;
+  let text = "";
+  if (file.size <= SHOW_LIMIT_BYTES) {
+    try {
+      text = await file.text();
+    } catch {
+      showMessage(result, READ_FAILURE);
+      return;
+    }
+  }
+  // The user may have picked another file while this one was read; only the latest file is shown.
+  if (currentFile === file) input.value = text;
 });
 
 // Every action runs through runAction, which shows the busy and current marks (spec 007).

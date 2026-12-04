@@ -1,7 +1,7 @@
 ---
 id: 001-json-validator
 spec: spec.md
-spec_version: 3d83f3c2fe3eaa14c7b04c91716183a2bea3db11361a3780c3e8fb038d80f80b
+spec_version: 84f9f84177c2082de38637fc9385094539a4eb9642ac60aa59304f239981c5d6
 status: not-run
 created: 2026-12-04
 ---
@@ -53,6 +53,8 @@ cites the step of the spec's Manual test ("spec §8 step 3") instead of repeatin
 | E36 | Guardrail: no third-party code | page loaded with network log open | Only requests to the page's own address | guardrail: no third-party scripts | `npx playwright test privacy` |
 | E37 | Guardrail: input never leaves the device | valid and invalid inputs checked | No request leaves the page; the input never appears in any request | guardrail: user JSON never leaves the device | `npx playwright test privacy` (same as E8) |
 | E38 | Guardrail: input never logged or stored | valid and invalid inputs checked | Nothing in storage or the console (same as E11) | guardrail: never logged or stored | `npx playwright test privacy` |
+| E39 | Small opened file shows its text | a 15-byte file named `small.json` opened | Input box shows the file's text; name shows | AC-14 | `npx playwright test file -g AC-14` |
+| E40 | Large opened file leaves the box empty | a file of about 6 MB opened | Input box stays empty; name shows | AC-15 | `npx playwright test file -g AC-15` |
 
 ## Scenario catalogue (things real users will do that nobody wrote down)
 - Paste a whole API response that starts with a `<` (HTML error page): expected an error at line 1, column 1.

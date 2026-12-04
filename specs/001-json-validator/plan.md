@@ -1,7 +1,7 @@
 ---
 id: 001-json-validator
 spec: spec.md
-spec_version: 3d83f3c2fe3eaa14c7b04c91716183a2bea3db11361a3780c3e8fb038d80f80b
+spec_version: 84f9f84177c2082de38637fc9385094539a4eb9642ac60aa59304f239981c5d6
 created: 2026-12-04
 ---
 
@@ -56,6 +56,7 @@ None. The validator keeps nothing between checks.
 - Repeated key (FR-7): the key is recorded by hash per open object; a second occurrence returns a warning with the key's line. Keys are compared by their decoded text, so `"a"` and `"a"` are the same key. Hash collisions are checked by comparing the bytes before reporting.
 - Memory pressure (NFR-2): the input is held once in WebAssembly memory. The core keeps only the key hashes of open objects; no copy of the input is made.
 - Read failure in the browser (spec §7): the page shows the message and does nothing else.
+- Opened file of 5 MB or less (FR-13): the page reads its text on open and fills the input box, only if it is still the latest file opened. Larger files leave the box empty. The check still reads the whole file from the opened file, not from the box.
 - Panics: the Rust code must not panic on any input. Any unexpected state is an error result, not a crash.
 
 ## 6. Test strategy

@@ -50,6 +50,7 @@ Developers and analysts who work with JSON from files or APIs. They use the web 
 - **FR-10**: The result MUST appear in a panel under the input: plain text, green for valid, red for errors.
 - **FR-11**: A byte-order mark at the very start of a file MUST be skipped, not reported. The rest of the file is checked as usual.
 - **FR-12**: Input that is not valid UTF-8 text MUST be reported as invalid, with the line and column of the first byte that is not valid.
+- **FR-13**: When the user opens a file of 5 MB or less, the page MUST show the file's text in the input box. For a larger file, the input box MUST stay empty and the page MUST show the file's name. Either way the check reads the whole file when Check JSON is pressed.
 
 ## 5. Non-functional requirements
 - **NFR-1**: Checking a 100 MB input MUST finish in under 1 second on a mid-range laptop (a typical 4-core machine from the last few years) using the current stable Chrome browser.
@@ -71,6 +72,8 @@ Developers and analysts who work with JSON from files or APIs. They use the web 
 - **AC-11**: Given a completed check of any input, when the user looks at the browser's storage and console, then no part of the input appears there. (covers FR-9)
 - **AC-12**: Given a file that starts with a byte-order mark followed by `[1, 2]`, when the user opens it, then the page shows "Valid" and 2 top-level items. (covers FR-11)
 - **AC-13**: Given a file whose third byte is not valid UTF-8, when the user opens it, then the page shows an error at line 1, column 3. (covers FR-12)
+- **AC-14**: Given a file of 5 MB or less, when the user opens it, then its text appears in the input box and its name shows. (covers FR-13)
+- **AC-15**: Given a file over 5 MB, when the user opens it, then the input box stays empty and its name shows. (covers FR-13)
 
 ## 7. Failure behaviour
 - Invalid JSON: the user sees the first error with its line and column; the page does not crash.
@@ -92,6 +95,7 @@ Build the WebAssembly module with `wasm-pack build src/wiring --target web --out
 As RFC-0001 §9.
 
 ## Changes
+- 2026-12-04: found by bug 001-uploaded-file-not-in-input: opening a file did not show its text in the input box, so the user could not see what they opened. The spec did not say it must. User chose: show the text for files up to 5 MB (the same limit as the output panel); larger files leave the box empty. Added FR-13, AC-14, AC-15. Re-approval needed.
 - 2026-12-04: Changed for RFC-0005 (feature 005-ui-redesign): opening a file only loads it. The check runs when the user presses Check JSON, not on open. Affected: the file-open behaviour in the Input section. Re-approval needed.
 - 2026-12-04: found while planning: the spec did not say how a byte-order mark or non-UTF-8 input behaves. User chose: skip the byte-order mark (FR-11); report non-UTF-8 input as invalid at the first bad byte (FR-12). Re-approval needed.
 - 2026-12-04: found while building: the manual test in §8 gave old commands (`web/pkg`, `npx serve web`) that do not match the built project; the test data path is now set. User chose: update §8 to the real commands. Re-approval needed.

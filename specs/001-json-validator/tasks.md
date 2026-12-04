@@ -1,7 +1,7 @@
 ---
 id: 001-json-validator
 spec: spec.md
-spec_version: 3d83f3c2fe3eaa14c7b04c91716183a2bea3db11361a3780c3e8fb038d80f80b
+spec_version: 84f9f84177c2082de38637fc9385094539a4eb9642ac60aa59304f239981c5d6
 plan: plan.md
 created: 2026-12-04
 ---
@@ -114,6 +114,10 @@ created: 2026-12-04
   - **Files:** `src/pages/main.js`, `tests/browser/privacy.spec.ts`
   - **Done when:** `npx playwright test privacy` passes for AC-8 and AC-11.
   - **Covers:** FR-8, FR-9, AC-8, AC-11
+- [x] **T020** — Show an opened file's text in the input box when it is 5 MB or less; leave the box empty for larger files (bug 001).
+  - **Files:** `src/pages/main.js`, `tests/browser/file.spec.ts`
+  - **Done when:** `npx playwright test file` passes for AC-14 and AC-15.
+  - **Covers:** FR-13, AC-14, AC-15
 
 ## Verification
 
