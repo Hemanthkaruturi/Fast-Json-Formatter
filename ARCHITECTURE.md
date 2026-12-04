@@ -24,7 +24,7 @@ Browser
 | --- | --- | --- | --- |
 | Rust core (`src/core/`) | Parse, validate, format, minify JSON | Rust | Hemanth Karuturi |
 | WebAssembly wrapper (`src/wiring/`) | Expose the core to JavaScript | Rust + wasm-bindgen | Hemanth Karuturi |
-| Web page (`src/pages/`) | Input, output, file loading, tree view, settings | HTML, CSS, JavaScript | Hemanth Karuturi |
+| Web page (`src/pages/`) | Input, one result panel, file loading, tree view, colours that follow the computer | HTML, CSS, JavaScript | Hemanth Karuturi |
 
 One repository: `jsonformatter`.
 
@@ -37,14 +37,27 @@ The wasm glue in `src/pages/pkg/` makes one same-origin request for its `.wasm` 
 page network call. It is generated code, so it is left as a known warning until the check can skip build output.
 
 ## Data flow
-1. The user pastes text or opens a file (up to 100 MB) in the page.
-2. The page passes the text to the WebAssembly module.
+1. The user pastes text or opens a file (up to 100 MB) in the page. Opening a file does not check it.
+2. The user presses Check JSON, Format JSON, Minify JSON or Show tree. The page passes the text to the WebAssembly module.
 3. The Rust core validates the text. On error it returns the line and column.
 4. On success the core returns formatted, minified or tree data.
 5. The page shows the result. Nothing leaves the browser.
 
 Large files: the core must process the input in chunks, not hold extra copies in memory.
 Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the file size). This is a decision by the agent (user said "you decide"); confirm it when the spec is written.
+
+## Page layout (spec 005, RFC-0005)
+- Input and result: the input sits on the left and the result panel on the right from 62 rem wide (about 992 px). Below
+  that the two stack, input first. The content is capped at 80 rem.
+- One result panel: every action clears it and writes its own result there. It holds the validator's message, the formatted
+  or minified text with its download, or the tree.
+- Buttons: Check JSON is the one solid button. Format JSON has the indent choice next to it, as one joined control. Minify
+  JSON and Show tree are soft buttons. All buttons share one height (44 px).
+- Colours: CSS custom properties hold the colours. The default set is dark. A `prefers-color-scheme: light` block replaces
+  them when the computer reports light. No user switch.
+- Show tree: the page validates the input again, then calls `tree_json` only for valid input of up to 5 MB. Other results
+  go to the result panel as the validator's message.
+- No outside fonts, icons, styles or scripts. The system font stack is used.
 
 ## Tech stack and tools
 - Rust (stable toolchain) for the core.
@@ -91,6 +104,7 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
 - Build the WebAssembly module: `wasm-pack build src/wiring --target web --out-dir ../pages/pkg`
 - Serve the page locally: `node tests/browser/serve.mjs`, then open http://localhost:4173
 - Browser tests: `npx playwright test -c tests/browser/playwright.config.ts` (starts the server itself)
+- Layout and look tests, with screenshots for review at 390, 1280 and 1920 px into `test-results/look/`: `npx playwright test look`
 - Speed and memory check (run by hand): `cargo test --release --test perf -- --ignored --nocapture`
 - Browser speed check (run by hand, with the page served): `node tests/perf/browser_format.mjs [format|minify]`
 

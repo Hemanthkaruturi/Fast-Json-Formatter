@@ -14,11 +14,20 @@ Your JSON never leaves your device. The check runs in your browser, using WebAss
 - **Format:** formats valid JSON with 2 spaces, 4 spaces or a tab. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
 - **Minify:** removes every space, tab and line break outside strings. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
 - **Tree:** shows valid JSON up to 5 MB as a read-only tree. Each object and list opens and closes. Closed rows show their key, type and count. Arrow keys and Enter work the tree. Repeated keys are marked.
+- **Layout:** the input sits beside the result on a wide screen, and above it on a phone. Every result appears in one result panel, and a new action replaces the old result.
+- **Light and dark:** the page follows your computer's setting. It is dark by default.
 - **Keyboard and contrast:** every control works with the keyboard, and the text meets WCAG AA contrast.
 
 ## Use it
 
-Open the page and either paste JSON into the box and press **Check JSON**, or choose a file. To format valid JSON, pick an indent and press **Format JSON**. To minify valid JSON, press **Minify JSON**. To browse valid JSON, use the **Tree** section (it appears after a valid check).
+Paste JSON into the box, or choose a file. Opening a file only loads it. Then press one of the buttons:
+
+- **Check JSON** shows whether the JSON is valid, or the first problem with its line and column.
+- **Format JSON** formats valid JSON. Pick an indent (2 spaces, 4 spaces or Tab) next to the button.
+- **Minify JSON** removes the spaces and line breaks from valid JSON.
+- **Show tree** browses valid JSON as a tree. The tree is drawn only when you press this button.
+
+Each button works only when you press it. Each result replaces the one before in the result panel.
 
 Live at https://hemanthkaruturi.github.io/Fast-Json-Formatter/. You can also run it locally (see below).
 
@@ -89,6 +98,8 @@ This project uses GroundWork specs (a spec-first process). The product and desig
 - `specs/003-minify-json/` — the spec, plan, tasks and test cases for minifying
 - `DECISIONS/RFC-0004-tree-view.md` — decision for the tree view
 - `specs/004-tree-view/` — the spec, plan, tasks and test cases for the tree view
+- `DECISIONS/RFC-0005-ui-redesign.md` — decision for the new layout and look
+- `specs/005-ui-redesign/` — the spec, plan, tasks and test cases for the new layout and look
 
 ## Limits (version 1)
 
