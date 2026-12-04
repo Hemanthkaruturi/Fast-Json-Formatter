@@ -10,14 +10,14 @@
     "changes": 0
   },
   "specs/001-json-validator/spec.md": {
-    "hash": "3d83f3c2fe3eaa14c7b04c91716183a2bea3db11361a3780c3e8fb038d80f80b",
+    "hash": "84f9f84177c2082de38637fc9385094539a4eb9642ac60aa59304f239981c5d6",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T06:52:43+0000"
+        "at": "2026-12-04T11:06:25+0000"
       }
     ],
-    "changes": 4
+    "changes": 5
   },
   "DECISIONS/RFC-0002-format-json.md": {
     "hash": "3d23fd39801be6d691d8f4379e9e52aabadb79f65249ebe1488bd2b14063e442",

@@ -15,3 +15,4 @@ ADR (`ADR-NNNN-slug.md`). Numbers never change or get reused.
 | RFC-0007 | Full-window workspace, toolbar, press feedback and tree look | approved, implemented | Amends 005 (layout, heading wording) and 006 (ripple). Tree tools come in a later RFC |
 | RFC-0008 | Material 3 theme with reactive elements | approved, implemented | Replaces the aurora look (RFC-0006); file button moves into the input panel |
 | RFC-0009 | Graph view of JSON | approved, implemented | Tree / Graph switch in the Show tree result; first 20 children per box, then "+ N more" |
+| RFC-0010 | Tree tools: expand/collapse all, search, path | draft | Bar above the tree; Expand all capped at 5,000 rows; whole-document search; JSONPath with copy |
