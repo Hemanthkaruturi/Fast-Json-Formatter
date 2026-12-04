@@ -13,7 +13,7 @@ pub use format::{format, Formatted, Indent};
 pub use minify::minify;
 pub use report::{RepeatedKey, Report};
 pub use scanner::{Row, RowKind};
-pub use tree::{tree, tree_part, Tree, MAX_TREE_BYTES};
+pub use tree::{tree, tree_part, tree_parts, Tree, MAX_TREE_BYTES};
 
 /// Largest input that is read at all: 100 MB, taken as 100 × 1024 × 1024 bytes.
 pub const MAX_INPUT_BYTES: usize = 100 * 1024 * 1024;

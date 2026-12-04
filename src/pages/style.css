@@ -1,9 +1,10 @@
-/* Aurora glass look (spec 006): layout, glass and controls. Colours live in theme.css and motion in
+/* Material 3 look (spec 008): surfaces, buttons, segmented buttons, state layers, elevation and the
+   snackbar. Colours live in theme.css, layout in layout.css, the tree in tree.css, motion in
    motion.css. */
 
 @font-face {
-  font-family: "Inter";
-  src: url("fonts/InterVariable-latin.woff2") format("woff2");
+  font-family: "Roboto";
+  src: url("fonts/Roboto-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap; /* a failed load keeps the system font (spec §7) */
@@ -14,123 +15,58 @@
 }
 
 body {
-  margin: 0 auto;
-  max-width: 80rem;
+  margin: 0;
   min-height: 100vh;
-  padding: 2rem 1.5rem 3rem;
+  padding: 0 1.5rem 1.5rem; /* full width, 24 px each side (spec 007 FR-3) */
   font-family:
-    "Inter",
+    "Roboto",
     system-ui,
     -apple-system,
     "Segoe UI",
-    Roboto,
     sans-serif;
-  font-size: 1rem; /* body text is at least 16 px (NFR-4) */
-  line-height: 1.55;
+  font-size: 1rem; /* body text is at least 16 px */
+  line-height: 1.5;
   color: var(--text);
-  background: var(--bg); /* painted on the whole canvas, under the glow layers */
+  background: var(--md-surface);
 }
 
-/* The aurora: two blurred colour layers fixed behind the page (FR-1). */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: -20%;
-  pointer-events: none;
-  filter: blur(60px);
-}
-body::before {
-  background:
-    radial-gradient(35% 40% at 20% 25%, var(--glow-violet), transparent 70%),
-    radial-gradient(30% 35% at 80% 75%, var(--glow-teal), transparent 70%);
-}
-body::after {
-  background:
-    radial-gradient(28% 30% at 75% 20%, var(--glow-teal), transparent 70%),
-    radial-gradient(30% 30% at 30% 80%, var(--glow-violet), transparent 70%);
-  opacity: 0.7;
-}
-
-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem 2rem;
-  margin-bottom: 2rem;
-}
-header > :not(.theme-switch) {
-  grid-column: 1;
-}
-.theme-switch {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-@media (max-width: 40rem) {
-  header {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .theme-switch {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-  }
-}
 h1 {
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 750;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0;
 }
 h2 {
   font-size: 1.125rem;
-  font-weight: 650;
+  font-weight: 500;
   margin: 0 0 1rem;
 }
 .intro {
   margin: 0;
-  max-width: 38rem;
   color: var(--muted);
 }
 
-/* One column on a phone, input first; two columns from 62 rem (spec 005 FR-1). */
-.workspace {
-  display: grid;
-  gap: 1.75rem;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-@media (min-width: 62rem) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-/* Frosted-glass panels (FR-2). */
+/* Cards: Material elevated cards, 16 px corners, elevation 1 rising to 2 (FR-5). No border: a line next
+   to the shadow drew a second edge beside the text-box outline (FR-1, spec Changes). */
 .card {
   min-width: 0;
   padding: 1.5rem;
-  background: var(--panel);
-  border: 1px solid var(--panel-edge);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: var(--md-surface-container);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--elevation-1);
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .card {
-    background: var(--panel-solid); /* FR-9 */
-  }
+.card:hover {
+  box-shadow: var(--elevation-2);
 }
 
 label {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 0.4rem;
 }
 
+/* Text boxes use Material's text-field outline (FR-1, spec Changes). */
 textarea {
   display: block;
   width: 100%;
@@ -141,76 +77,142 @@ textarea {
   padding: 0.8rem 0.9rem;
   color: var(--text);
   background: var(--field);
-  border: 1px solid var(--control-border);
-  border-radius: 14px;
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
   resize: vertical;
+}
+textarea:focus-visible {
+  border-color: var(--md-primary);
 }
 #output-area textarea {
   min-height: 14rem;
 }
 
-.file-row {
-  margin-top: 1rem;
+/* The file picker: the label is the visible outlined button; the input is hidden but focusable. */
+.file-picker {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
 }
-.file-label {
-  font-weight: 400;
+.file-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.file-picker .file-label {
+  margin: 0;
+}
+.file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--muted);
 }
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  margin-top: 1.25rem;
+.file-name:empty {
+  display: none;
 }
+
+.actions,
 .format-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
+  gap: 0.5rem;
   align-items: center;
 }
 
-/* One pill family for every button (FR-3); 44 px high (NFR-4). */
+/* Buttons: fully rounded, 44 px, icon then name (FR-3). Tonal is the default; Check JSON is filled;
+   the file button is outlined. */
 button,
 .button-link,
-input[type="file"]::file-selector-button {
+.file-picker .file-label {
+  position: relative;
+  overflow: hidden; /* keeps the ripple and state layer inside (FR-6, FR-7) */
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   height: 44px;
   padding: 0 1.25rem;
   font: inherit;
-  font-weight: 600;
-  color: var(--text);
-  background: var(--glass);
-  border: 1px solid var(--control-border);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
+  border: 0;
   border-radius: 999px;
   cursor: pointer;
   text-decoration: none;
 }
+.button-primary {
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+}
+.file-picker .file-label {
+  color: var(--md-primary);
+  background: transparent;
+  border: 1px solid var(--md-outline);
+}
 button:hover,
 .button-link:hover,
-input[type="file"]::file-selector-button:hover {
-  background: var(--glass-hover);
+.file-picker .file-label:hover {
+  box-shadow: var(--elevation-1);
 }
-.button-primary {
-  color: var(--on-accent);
-  background: linear-gradient(120deg, var(--accent), var(--accent-2));
-  border-color: transparent;
-  box-shadow: 0 8px 24px -8px rgba(139, 92, 246, 0.6);
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.button-primary:hover {
-  background: linear-gradient(120deg, var(--accent), var(--accent-2));
-  filter: brightness(1.1);
+
+/* State layers: a veil of the content colour, 8% on hover, 10% on focus and press (FR-6). */
+button::before,
+.button-link::before,
+.file-picker .file-label::before,
+.segmented span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
 }
-input[type="file"] {
-  color: var(--muted);
-  max-width: 100%;
+button:hover::before,
+.button-link:hover::before,
+.file-picker .file-label:hover::before,
+.segmented label:hover span::before {
+  opacity: 0.08;
 }
-input[type="file"]::file-selector-button {
-  margin-right: 0.75rem;
-  font-size: 1rem;
+button:focus-visible::before,
+.button-link:focus-visible::before,
+.file-picker input:focus-visible + .file-label::before,
+.segmented input:focus-visible + span::before,
+button:active::before,
+.button-link:active::before,
+.file-picker .file-label:active::before,
+.segmented label:active span::before {
+  opacity: 0.1;
+}
+
+/* The current action: one 2 px primary ring until another action runs (spec 007 FR-6, spec 008 FR-11). */
+.toolbar button.is-current {
+  box-shadow: 0 0 0 2px var(--current);
+}
+
+/* The busy mark: a small spinner after the name (spec 007 FR-7). */
+.is-busy::after {
+  content: "";
+  width: 0.9em;
+  height: 0.9em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
 }
 
 .indent-choice {
@@ -219,29 +221,33 @@ input[type="file"]::file-selector-button {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 0.75rem;
+  gap: 0.4rem 0.6rem;
   align-items: center;
 }
 .indent-choice legend {
-  font-weight: 600;
-  margin-right: 0.25rem;
+  font-weight: 500;
   float: left;
 }
 
-/* Joined pills: the indent choice and the theme switch (FR-3). The radio is hidden but focusable. */
+/* Segmented buttons: one outlined group; the chosen part is filled and shows a check (FR-4). */
 .segmented {
   display: inline-flex;
-  border: 1px solid var(--control-border);
+  border: 1px solid var(--md-outline);
   border-radius: 999px;
-  background: var(--glass);
+  overflow: hidden;
 }
 .segmented label {
   position: relative;
   margin: 0;
-  font-weight: 400;
+  font-weight: 500;
+}
+.segmented label + label,
+.segmented button + button {
+  border-left: 1px solid var(--md-outline);
 }
 .segmented input {
   position: absolute;
+  z-index: 1; /* above its part, which is positioned for the state layer, so it still takes clicks */
   opacity: 0;
   width: 1px;
   height: 1px;
@@ -249,43 +255,54 @@ input[type="file"]::file-selector-button {
 }
 .segmented span,
 .segmented button {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 44px; /* touch size (NFR-4) */
+  gap: 0.35rem;
   height: 44px;
   padding: 0 0.95rem;
-  border: 0;
-  border-radius: 999px;
+  overflow: hidden; /* keeps the ripple inside its part */
+  border-radius: 0;
+  color: var(--text);
   background: transparent;
-  font-weight: 500;
+  box-shadow: none;
   cursor: pointer;
+}
+.segmented .check {
+  display: none;
 }
 .segmented input:checked + span,
 .segmented button[aria-pressed="true"] {
-  background: var(--chosen);
-  font-weight: 650;
-  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--md-on-secondary-container);
+  background: var(--md-secondary-container);
 }
-.segmented input:focus-visible + span {
-  outline: 3px solid var(--focus);
-  outline-offset: 1px;
+.segmented input:checked + span .check,
+.segmented button[aria-pressed="true"] .check {
+  display: inline;
+}
+.segmented button:hover {
+  box-shadow: none;
 }
 
 /* Visible focus on every control (spec 005 FR-7). */
 button:focus-visible,
 .button-link:focus-visible,
 textarea:focus-visible,
-input[type="file"]:focus-visible,
-input[type="radio"]:focus-visible {
+.file-picker input:focus-visible + .file-label,
+.segmented input:focus-visible + span {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+.segmented input:focus-visible + span,
+.segmented button:focus-visible {
+  outline-offset: -3px;
 }
 
 .result {
   min-height: 3rem;
   padding: 0.8rem 1rem;
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .result.valid {
   color: var(--valid);
@@ -318,48 +335,24 @@ input[type="radio"]:focus-visible {
   margin-top: 0.75rem;
 }
 
-/* The tree view (spec 004): one flat list; each row's indent follows its depth. */
-.tree {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  background: var(--field);
-  border: 1px solid var(--control-border);
-  border-radius: 14px;
-  overflow: hidden;
+/* The snackbar: inverse surface, bottom centre, hidden from screen readers (FR-8). */
+.snackbar {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 10;
+  max-width: min(36rem, calc(100vw - 2rem));
+  padding: 0.85rem 1rem;
+  color: var(--md-inverse-on-surface);
+  background: var(--md-inverse-surface);
+  border-radius: 4px;
+  box-shadow: var(--elevation-2);
+  transform: translate(-50%, 0);
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
 }
-.tree:empty {
-  display: none;
-}
-.tree [role="treeitem"] {
-  padding: 0.4rem 0.8rem 0.4rem calc(0.8rem + var(--depth) * 1.25rem);
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  overflow-wrap: anywhere;
-}
-.tree [role="treeitem"]:last-child {
-  border-bottom: 0;
-}
-.tree [role="treeitem"]:hover {
-  background: var(--glass);
-}
-.tree [role="treeitem"]:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: -3px;
-}
-.tree .key {
-  font-weight: 600;
-}
-.tree .type {
-  color: var(--muted);
-  font-size: 0.9em;
-}
-.tree .repeat {
-  color: var(--warning);
-}
-.tree .show-all {
-  margin-left: 0.5rem;
-  min-height: 44px;
-  padding: 0.1rem 0.8rem;
-  font-size: 0.9em;
+.snackbar.is-shown {
+  visibility: visible;
+  opacity: 1;
 }

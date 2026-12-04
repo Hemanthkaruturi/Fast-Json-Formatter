@@ -1,8 +1,8 @@
 ---
 id: 006-aurora-glass
 spec: spec.md
-spec_version: aa14ffafc48272bc3c9f0fe9406e0d660e427286a868b994c6a35125fa3ee20f
-status: not-run
+spec_version: 25794cc8d43bac096362400fd625681f39eeb65c645b7d7e3dbb16e4262bb9af
+status: passed
 created: 2026-12-04
 ---
 

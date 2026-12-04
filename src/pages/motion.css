@@ -1,24 +1,6 @@
-/* Motion for the aurora glass look (spec 006 FR-5 to FR-7). Only transform and opacity move, so the
-   browser does not repaint the page each frame (NFR-3). Keyframes move from an offset back to the
-   resting place, so without animation every element simply rests (spec §7). */
-
-@keyframes aurora-drift {
-  from {
-    transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1);
-  }
-  to {
-    transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.08);
-  }
-}
-
-@keyframes float {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-6px);
-  }
-}
+/* Motion (specs 006, 007, 008). The aurora glow and floating panels are gone (spec 008 FR-9). Only
+   transform, opacity and shadows move. Keyframes end at the resting place, so without animation every
+   element simply rests. */
 
 @keyframes appear {
   from {
@@ -31,26 +13,9 @@
   }
 }
 
-/* The glow drifts; one full cycle (there and back) is 48 s and 60 s. */
-body::before {
-  animation: aurora-drift 24s ease-in-out infinite alternate;
-}
-body::after {
-  animation: aurora-drift 30s ease-in-out -12s infinite alternate-reverse;
-}
-
-/* The two panels float out of step: cycles of 8 s and 9 s. */
-.card {
-  animation: float 4s ease-in-out infinite alternate;
-}
-#output-panel {
-  animation-duration: 4.5s;
-  animation-delay: -2s;
-}
-
-/* The theme change fades colours (FR-5: within 300 ms). */
+/* The theme change fades colours (spec 006 FR-5: within 300 ms); cards rise on hover (spec 008 FR-5:
+   within 200 ms). */
 body,
-.card,
 textarea,
 .tree,
 .segmented {
@@ -59,49 +24,100 @@ textarea,
     color 250ms ease,
     border-color 250ms ease;
 }
-
-/* Hover lifts a control by 2 px and press settles it (FR-5: within 200 ms). */
-button,
-.button-link,
-input[type="file"]::file-selector-button {
+.card {
   transition:
-    transform 180ms ease,
-    background-color 180ms ease,
-    color 250ms ease,
+    background-color 250ms ease,
     border-color 250ms ease,
-    filter 180ms ease,
     box-shadow 180ms ease;
 }
-button:hover,
-.button-link:hover,
-input[type="file"]::file-selector-button:hover {
-  transform: translateY(-2px);
+
+/* Controls: state layers and shadows ease in (spec 008 FR-5, FR-6). */
+button,
+.button-link,
+.file-picker .file-label {
+  transition:
+    background-color 180ms ease,
+    color 250ms ease,
+    box-shadow 180ms ease;
 }
-button:active,
-.button-link:active,
-input[type="file"]::file-selector-button:active {
-  transform: translateY(0);
-}
-.segmented button:hover {
-  transform: none; /* parts of a joined control stay in line */
+button::before,
+.button-link::before,
+.file-picker .file-label::before,
+.segmented span::before {
+  transition: opacity 150ms ease;
 }
 
-/* A new result fades in; main.js replays it for every result (FR-5). */
+/* A new result fades in; main.js replays it for every result. */
 .result:not(:empty),
 #output-area {
   animation: appear 260ms ease-out;
 }
 
-/* Only the first 50 tree rows animate in (FR-7). */
+/* Only the first 50 tree rows animate in (spec 006 FR-7). */
 .tree [role="treeitem"]:nth-child(-n + 50) {
   animation: appear 260ms ease-out backwards;
 }
 
-/* Less motion asked for: the glow and the panels stand still; fades and hover stay (FR-6). */
+/* The busy spinner turns; it stays with reduced motion, as it tells the user work is running
+   (spec 007 FR-7). */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.is-busy::after {
+  animation: spin 700ms linear infinite;
+}
+
+/* The ripple from the press point: 450 ms, then feedback.js removes it (spec 008 FR-7). */
+@keyframes ripple {
+  from {
+    transform: scale(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scale(24);
+    opacity: 0;
+  }
+}
+.ripple {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  animation: ripple 450ms ease-out forwards;
+}
+
+/* Tree arrows turn when a row opens (spec 007 FR-10: within 200 ms). */
+.tree [aria-expanded]::before {
+  transition: transform 180ms ease;
+}
+
+/* The snackbar slides up within 250 ms (spec 008 FR-8). */
+.snackbar {
+  transition:
+    opacity 200ms ease,
+    transform 220ms ease,
+    visibility 0s linear 220ms;
+  transform: translate(-50%, 1rem);
+}
+.snackbar.is-shown {
+  transition:
+    opacity 200ms ease,
+    transform 220ms ease;
+  transform: translate(-50%, 0);
+}
+
+/* Less motion asked for: no ripple, and the snackbar only fades. */
 @media (prefers-reduced-motion: reduce) {
-  body::before,
-  body::after,
-  .card {
-    animation: none;
+  .ripple {
+    display: none;
+  }
+  .snackbar,
+  .snackbar.is-shown {
+    transform: translate(-50%, 0);
   }
 }

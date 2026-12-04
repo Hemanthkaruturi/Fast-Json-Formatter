@@ -3,16 +3,26 @@ import { expect, test } from "@playwright/test";
 
 test("AC-9: every control can be reached with Tab and shows a focus outline", async ({ page }) => {
   await page.goto("/");
+  // Toolbar first, actions in order, then the input panel (spec 007 FR-2, spec 008 FR-10).
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Check JSON" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Format JSON" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("radio", { name: "2 spaces" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Minify JSON" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Show tree" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Light" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Dark" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Paste JSON")).toBeFocused();
+  // The file button sits in the input panel header since spec 008 FR-10.
   await page.keyboard.press("Tab");
   await expect(page.locator("#file-input")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Check JSON" })).toBeFocused();
+  await expect(page.getByLabel("Paste JSON")).toBeFocused();
 
   const outline = await page
     .getByRole("button", { name: "Check JSON" })

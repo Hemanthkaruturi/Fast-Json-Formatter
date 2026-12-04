@@ -1,7 +1,7 @@
 ---
 id: 005-ui-redesign
 spec: spec.md
-spec_version: 273ca783027d3a1143f7f1e1295e73a53932f75b9c2b57cbed1276ff177133ef
+spec_version: 9016333f1794efdca426d3558860a624fadc909466e3d58c8a29622e23d28a84
 plan: plan.md
 created: 2026-12-04
 ---

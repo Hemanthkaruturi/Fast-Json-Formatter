@@ -7,15 +7,14 @@ Read this before searching the code: it says where each kind of code lives.
 
 **Layout:** standard (web profile, root src)
 New code goes in its role folder; `groundwork.py layout` shows the rules.
-**Languages:** JavaScript/TypeScript (20 files)
+**Languages:** JavaScript/TypeScript (27 files)
 
 ## Folders
 
 | Folder | Role | Code files | Holds |
 | --- | --- | --- | --- |
 | `.` | no role | 1 | Repo root: `Cargo.toml` (Rust crate and workspace settings), `package.json` (JavaScript tools). Foundation documents and specs. |
-| `src/pages` | pages | 2 | The page: `index.html`, `theme.css` (colours), `style.css` (layout, glass), `motion.css` (animation), `main.js`, `tree.js`. Thin: calls the wasm module and shows the answer. |
-| `src/pages/fonts` | pages | 1 | The bundled Inter font (`InterVariable-latin.woff2`) and its licence `OFL.txt`. Copied from `@fontsource-variable/inter`. |
+| `src/pages` | pages | 5 | The page: `index.html`, `theme.css` (colours), `style.css` (surfaces, controls, snackbar), `layout.css` (toolbar, panel sizing), `tree.css` (tree look), `graph.css` (graph look), `motion.css` (animation), `main.js`, `feedback.js` (busy, current, snackbar, ripple), `tree.js`, `graph.js` (graph boxes, layout), `graph-view.js` (pan, zoom). Thin: calls the wasm module and shows the answer. |
 | `src/pages/pkg` | pages | 3 | Build output of wasm-pack (wasm glue and `.wasm`). Generated, git-ignored. Do not edit. |
 
 ## Outside systems (where they are called)
@@ -36,7 +35,7 @@ None found.
 
 ## Tests
 
-- `tests/browser` (13 files)
+- `tests/browser` (17 files)
 - `tests/perf` (1 files)
 
 ## Notes

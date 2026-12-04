@@ -1,7 +1,7 @@
 //! Tree tests (spec 004). They go through the public `tree` function.
 //! E1 to E9 in specs/004-tree-view/evals.md.
 
-use crate::{tree, tree_part, Row, RowKind, Tree, MAX_TREE_BYTES};
+use crate::{tree, tree_part, tree_parts, Row, RowKind, Tree, MAX_TREE_BYTES};
 
 fn rows_of(bytes: &[u8]) -> Vec<Row> {
     match tree(bytes) {
@@ -138,4 +138,43 @@ fn tree_e9_invalid_input_gives_the_validators_error() {
             message: "expected a property name in quotes",
         }
     );
+}
+
+fn texts(rows: &[Row]) -> Vec<&str> {
+    rows.iter().map(|row| row.text.as_str()).collect()
+}
+
+// Spec 009 E1: the children of several rows from one scan, in the order asked; unknown gives none.
+#[test]
+fn tree_parts_e1_children_of_several_rows() {
+    let parts = match tree_parts(br#"[{"a":[1]},{"b":2},3]"#, &[1, 0, 99, 2]) {
+        Ok(parts) => parts,
+        Err(other) => panic!("expected parts, got {other:?}"),
+    };
+    assert_eq!(parts.len(), 4);
+    assert_eq!(parts[0].len(), 1);
+    assert_eq!(parts[0][0].key.as_deref(), Some("a"));
+    assert_eq!(parts[1].len(), 3);
+    assert_eq!(
+        parts[1].iter().map(|row| row.kind).collect::<Vec<_>>(),
+        [RowKind::Object, RowKind::Object, RowKind::Number]
+    );
+    assert!(parts[2].is_empty());
+    assert_eq!(texts(&parts[3]), ["1"]);
+}
+
+// Spec 009 E2: input with no tree gets the same answer as `tree_part`.
+#[test]
+fn tree_parts_e2_refusals_match_tree_part() {
+    for input in [&b"{\"a\":1,}"[..], b"  ", &vec![b' '; MAX_TREE_BYTES + 1]] {
+        assert_eq!(tree_parts(input, &[0]), Err(tree_part(input, Some(0))));
+    }
+    assert!(matches!(
+        tree_parts(b"{\"a\":1,}", &[0]),
+        Err(Tree::Invalid {
+            line: 1,
+            column: 8,
+            ..
+        })
+    ));
 }

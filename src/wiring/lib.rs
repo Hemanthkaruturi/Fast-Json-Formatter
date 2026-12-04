@@ -3,8 +3,8 @@
 
 use js_sys::{Array, Object, Reflect, Uint8Array};
 use jsonformatter_core::{
-    format as core_format, minify as core_minify, tree_part, validate as core_validate, Formatted,
-    Indent, RepeatedKey, Report, Row, RowKind, Tree,
+    format as core_format, minify as core_minify, tree_part, tree_parts, validate as core_validate,
+    Formatted, Indent, RepeatedKey, Report, Row, RowKind, Tree,
 };
 use wasm_bindgen::prelude::*;
 
@@ -94,7 +94,11 @@ pub(crate) enum TreeAnswer {
 }
 
 pub(crate) fn tree_answer_for(bytes: &[u8], parent: Option<usize>) -> TreeAnswer {
-    match tree_part(bytes, parent) {
+    tree_answer(tree_part(bytes, parent))
+}
+
+fn tree_answer(tree: Tree) -> TreeAnswer {
+    match tree {
         Tree::Rows(rows) => TreeAnswer::Rows(rows),
         Tree::Invalid {
             line,
@@ -128,11 +132,45 @@ pub fn tree_json(bytes: &[u8], parent: Option<u32>) -> Result<JsValue, JsValue> 
             }
             set(&obj, "rows", list.into())?;
         }
-        TreeAnswer::Refused(refusal) => set_refusal(&obj, refusal)?,
-        TreeAnswer::NotShown => {
-            set(&obj, "kind", "tree_not_shown".into())?;
-            set(&obj, "ok", false.into())?;
+        no_tree => set_no_tree(&obj, no_tree)?,
+    }
+    Ok(obj.into())
+}
+
+/// Writes the answer for input that has no tree: the validator's refusal, or "tree_not_shown".
+fn set_no_tree(obj: &Object, answer: TreeAnswer) -> Result<(), JsValue> {
+    match answer {
+        TreeAnswer::Refused(refusal) => set_refusal(obj, refusal),
+        // Rows never reach here; both callers write rows themselves.
+        TreeAnswer::NotShown | TreeAnswer::Rows(_) => {
+            set(obj, "kind", "tree_not_shown".into())?;
+            set(obj, "ok", false.into())
         }
+    }
+}
+
+/// The direct children of each row in `parents`, from one read of the input (spec 009 FR-11).
+/// For valid input of up to 5 MB, `kind` is "tree", `ok` is true and `parts[i]` holds the children
+/// of `parents[i]`. Other input gets the same objects as `tree_json`.
+#[wasm_bindgen]
+pub fn tree_children_json(bytes: &[u8], parents: Vec<u32>) -> Result<JsValue, JsValue> {
+    let parents: Vec<usize> = parents.into_iter().map(|index| index as usize).collect();
+    let obj = Object::new();
+    match tree_parts(bytes, &parents) {
+        Ok(parts) => {
+            set(&obj, "kind", "tree".into())?;
+            set(&obj, "ok", true.into())?;
+            let list = Array::new();
+            for rows in &parts {
+                let part = Array::new();
+                for row in rows {
+                    part.push(&row_object(row)?.into());
+                }
+                list.push(&part);
+            }
+            set(&obj, "parts", list.into())?;
+        }
+        Err(no_tree) => set_no_tree(&obj, tree_answer(no_tree))?,
     }
     Ok(obj.into())
 }

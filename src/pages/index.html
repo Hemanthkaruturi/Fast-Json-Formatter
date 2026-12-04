@@ -4,61 +4,109 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>JSON validator</title>
-    <link
-      rel="preload"
-      href="fonts/InterVariable-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href="fonts/Roboto-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="layout.css" />
+    <link rel="stylesheet" href="tree.css" />
+    <link rel="stylesheet" href="graph.css" />
     <link rel="stylesheet" href="motion.css" />
     <script type="module" src="main.js"></script>
   </head>
   <body>
-    <header>
+    <header class="title-bar">
       <h1>JSON validator</h1>
       <p class="intro">
         Check, format, minify and browse JSON here. Your text stays on this device.
       </p>
-      <div class="segmented theme-switch" role="group" aria-label="Colour theme">
-        <button type="button" id="theme-light" aria-pressed="false">Light</button>
-        <button type="button" id="theme-dark" aria-pressed="false">Dark</button>
-      </div>
     </header>
 
+    <div class="toolbar" role="toolbar" aria-label="Actions">
+      <div class="actions">
+        <button type="button" class="button-primary" id="check-button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+          >Check JSON
+        </button>
+        <div class="format-group">
+          <button type="button" class="button-secondary" id="format-button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M9 10h11M9 14h11M4 18h16M4 10l3 2-3 2" /></svg
+            >Format JSON
+          </button>
+          <fieldset class="indent-choice">
+            <legend>Indent</legend>
+            <div class="segmented">
+              <label
+                ><input type="radio" name="indent" value="2" checked /><span
+                  ><svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                  >2 spaces</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="indent" value="4" /><span
+                  ><svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                  >4 spaces</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="indent" value="tab" /><span
+                  ><svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                  >Tab</span
+                ></label
+              >
+            </div>
+          </fieldset>
+        </div>
+        <button type="button" class="button-secondary" id="minify-button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v6M9 6l3 3 3-3M12 21v-6M9 18l3-3 3 3M4 12h16" /></svg
+          >Minify JSON
+        </button>
+        <button type="button" class="button-secondary" id="tree-button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4v13a2 2 0 0 0 2 2h4M5 9h6" />
+            <rect x="13" y="6" width="7" height="6" rx="1.5" />
+            <rect x="13" y="16" width="7" height="6" rx="1.5" /></svg
+          >Show tree
+        </button>
+      </div>
+
+      <div class="toolbar-end">
+        <div class="segmented theme-switch" role="group" aria-label="Colour theme">
+          <button type="button" id="theme-light" aria-pressed="false">
+            <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+            >Light
+          </button>
+          <button type="button" id="theme-dark" aria-pressed="false">
+            <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+            >Dark
+          </button>
+        </div>
+      </div>
+    </div>
+
     <main class="workspace">
-      <section class="card" aria-labelledby="input-heading">
-        <h2 id="input-heading">Input</h2>
+      <section class="card" id="input-panel" aria-labelledby="input-heading">
+        <div class="panel-head">
+          <h2 id="input-heading">Input</h2>
+          <span id="file-name" class="file-name"></span>
+          <div class="file-picker">
+            <input type="file" id="file-input" accept=".json,application/json,text/plain" />
+            <label class="file-label" for="file-input"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg
+              >Or open a file (up to 100 MB)</label
+            >
+          </div>
+        </div>
         <label for="input-text">Paste JSON</label>
         <textarea id="input-text" rows="12" spellcheck="false"></textarea>
-
-        <div class="file-row">
-          <label class="file-label" for="file-input">Or open a file (up to 100 MB)</label>
-          <input type="file" id="file-input" accept=".json,application/json,text/plain" />
-        </div>
-
-        <div class="actions">
-          <button type="button" class="button-primary" id="check-button">Check JSON</button>
-          <div class="format-group">
-            <button type="button" class="button-secondary" id="format-button">Format JSON</button>
-            <fieldset class="indent-choice">
-              <legend>Indent</legend>
-              <div class="segmented">
-                <label
-                  ><input type="radio" name="indent" value="2" checked /><span
-                    >2 spaces</span
-                  ></label
-                >
-                <label><input type="radio" name="indent" value="4" /><span>4 spaces</span></label>
-                <label><input type="radio" name="indent" value="tab" /><span>Tab</span></label>
-              </div>
-            </fieldset>
-          </div>
-          <button type="button" class="button-secondary" id="minify-button">Minify JSON</button>
-          <button type="button" class="button-secondary" id="tree-button">Show tree</button>
-        </div>
       </section>
 
       <section class="card" id="output-panel" aria-labelledby="result-heading">
@@ -72,8 +120,32 @@
           <a id="download-link" class="button-link" hidden>Download file</a>
         </div>
 
+        <!-- Tree or graph of the same document, after Show tree draws a tree (spec 009 FR-1). -->
+        <div id="view-switch" class="segmented view-switch" role="group" aria-label="View" hidden>
+          <button type="button" id="view-tree" aria-pressed="true">
+            <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+            >Tree
+          </button>
+          <button type="button" id="view-graph" aria-pressed="false">
+            <svg class="icon check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+            >Graph
+          </button>
+        </div>
         <ul id="tree-view" class="tree" role="tree" aria-label="JSON tree"></ul>
+        <div
+          id="graph-view"
+          class="graph"
+          role="group"
+          aria-label="JSON graph"
+          tabindex="0"
+          hidden
+        ></div>
       </section>
     </main>
+
+    <!-- Repeats the result's first line; hidden from screen readers, which hear the panel (spec 008 FR-8). -->
+    <div id="snackbar" class="snackbar" aria-hidden="true"></div>
   </body>
 </html>

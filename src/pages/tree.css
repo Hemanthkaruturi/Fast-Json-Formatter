@@ -1,0 +1,91 @@
+/* The tree view (spec 004): one flat list; each row's indent follows its depth. Its look (spec 007
+   FR-10): an arrow on rows that open, a faint guide line per level, and one colour per value type.
+   The key, value and repeat colours are shared with the graph (spec 009 FR-3). */
+.tree {
+  --step: 1.25rem; /* indent per level */
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0.35rem 0;
+  background: var(--field);
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.tree:empty {
+  display: none;
+}
+.tree [role="treeitem"] {
+  padding: 0.35rem 0.8rem 0.35rem calc(0.8rem + var(--depth) * var(--step));
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  /* One vertical line per level, under each ancestor's arrow. */
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--guide) 0 1px,
+    transparent 1px var(--step)
+  );
+  background-position: calc(0.8rem + 0.4rem) 0;
+  background-size: calc(var(--depth) * var(--step)) 100%;
+  background-repeat: no-repeat;
+}
+/* Row state layers: 8% on hover, 10% on focus (spec 008 FR-6). */
+.tree [role="treeitem"]:hover {
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.tree [role="treeitem"]:focus-visible {
+  background-color: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.tree [role="treeitem"]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* The arrow: right when closed, down when open. Leaf rows keep the same space, so text lines up. */
+.tree [role="treeitem"]::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  margin-right: 0.35rem;
+  text-align: center;
+}
+.tree [aria-expanded]::before {
+  content: "▸";
+  color: var(--muted);
+}
+.tree [aria-expanded="true"]::before {
+  transform: rotate(90deg);
+}
+
+:is(.tree, .graph) .key {
+  font-weight: 600;
+  color: var(--tree-key);
+}
+:is(.tree, .graph) .value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95em;
+}
+:is(.tree, .graph) .value-string {
+  color: var(--tree-string);
+}
+:is(.tree, .graph) .value-number {
+  color: var(--tree-number);
+}
+:is(.tree, .graph) .value-boolean {
+  color: var(--tree-boolean);
+}
+:is(.tree, .graph) .value-null {
+  color: var(--tree-null);
+}
+.tree .type {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+:is(.tree, .graph) .repeat {
+  color: var(--warning);
+}
+.tree .show-all {
+  margin-left: 0.5rem;
+  min-height: 44px;
+  padding: 0.1rem 0.8rem;
+  font-size: 0.9em;
+}

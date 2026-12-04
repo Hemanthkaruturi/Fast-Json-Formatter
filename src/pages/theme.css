@@ -1,79 +1,114 @@
-/* Colour tokens of the aurora glass look (spec 006 FR-1). Colours follow the computer's setting
-   (spec 005 FR-5) unless the user chose one (FR-12). Dark is the default, so a computer that reports
-   nothing gets dark. Every text pair meets WCAG AA against the glass panel composited over the
-   brightest glow colour (NFR-1). */
+/* Material 3 colour roles from the Google-blue seed #1A73E8 (spec 008 FR-1). Colours follow the
+   computer's setting (spec 005 FR-5) unless the user chose one (FR-12); dark is the default. The older
+   names used across the stylesheets point at these roles, so only values changed. */
 
 :root {
   color-scheme: dark;
-  --bg: #0b0a14; /* FR-1 dark base */
-  --glow-violet: rgba(139, 92, 246, 0.55);
-  --glow-teal: rgba(20, 184, 166, 0.45);
-  --panel: rgba(22, 19, 40, 0.72); /* FR-2 glass */
-  --panel-solid: #171428; /* FR-9 fallback */
-  --panel-edge: rgba(255, 255, 255, 0.12);
-  --field: #0f0d1c; /* text boxes are opaque, so typed text keeps its contrast */
-  --glass: rgba(255, 255, 255, 0.07); /* buttons that are not the main action */
-  --glass-hover: rgba(255, 255, 255, 0.13);
-  --chosen: rgba(139, 92, 246, 0.32);
-  --text: #ecebf5;
-  --muted: #b4b0cc;
-  --line: rgba(255, 255, 255, 0.08); /* decorative edges only */
-  --control-border: #9590b5; /* at least 3:1 on the panel */
-  --accent: #8b5cf6;
-  --accent-2: #14b8a6;
-  --on-accent: #0b0a14; /* 4.6:1 on violet, 7.9:1 on teal */
-  --focus: #fbbf24;
-  --valid: #6ee7b7;
-  --error: #fca5a5;
-  --warning: #fcd34d;
-  --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.7);
+  --md-primary: #a8c7fa;
+  --md-on-primary: #062e6f;
+  --md-secondary-container: #004a77;
+  --md-on-secondary-container: #c2e7ff;
+  --md-surface: #131314;
+  --md-surface-container: #1e1f20;
+  --md-on-surface: #e3e3e3;
+  --md-on-surface-variant: #c4c7c5;
+  --md-outline: #8e918f; /* text-box borders (spec 008 Changes) */
+  --md-outline-variant: #444746;
+  --md-inverse-surface: #e3e3e3;
+  --md-inverse-on-surface: #303030;
+  --md-error: #f2b8b5;
+  --md-success: #6dd58c;
+  --md-warning: #ffb95c;
+  --md-field: #131314;
+  --md-shadow: 0, 0, 0;
+  --tree-key: #a8c7fa; /* tree colours (spec 008 FR-11), on the field */
+  --tree-string: #6dd58c;
+  --tree-number: #ffb683;
+  --tree-boolean: #d7aefb;
+  --tree-null: #c4c7c5;
+  --guide: rgba(227, 227, 227, 0.16);
+  --graph-object: #574500; /* graph box headers (spec 009 FR-8) */
+  --on-graph-object: #ffefc2;
+  --graph-array: #633b48;
+  --on-graph-array: #ffd8e4;
 }
 
-/* The light set: when the computer reports light unless the user chose dark, or when the user chose
-   light. Same values in both blocks (FR-12). */
 @media (prefers-color-scheme: light) {
   :root:not(.theme-dark) {
     color-scheme: light;
-    --bg: #f5f4fb;
-    --glow-violet: rgba(139, 92, 246, 0.35);
-    --glow-teal: rgba(20, 184, 166, 0.3);
-    --panel: rgba(255, 255, 255, 0.78);
-    --panel-solid: #ffffff;
-    --panel-edge: rgba(255, 255, 255, 0.9);
-    --field: #ffffff;
-    --glass: rgba(255, 255, 255, 0.7);
-    --glass-hover: #ffffff;
-    --chosen: rgba(139, 92, 246, 0.18);
-    --text: #17142b;
-    --muted: #4b4766;
-    --line: rgba(23, 20, 43, 0.08);
-    --control-border: #6e6a8a;
-    --focus: #b45309;
-    --valid: #166534;
-    --error: #b91c1c;
-    --warning: #854d0e;
-    --shadow: 0 20px 60px -24px rgba(76, 29, 149, 0.35);
+    --md-primary: #0b57d0;
+    --md-on-primary: #ffffff;
+    --md-secondary-container: #c2e7ff;
+    --md-on-secondary-container: #001d35;
+    --md-surface: #f8fafd;
+    --md-surface-container: #ffffff;
+    --md-on-surface: #1f1f1f;
+    --md-on-surface-variant: #444746;
+    --md-outline: #747775;
+    --md-outline-variant: #c4c7c5;
+    --md-inverse-surface: #303030;
+    --md-inverse-on-surface: #f2f2f2;
+    --md-error: #b3261e;
+    --md-success: #146c2e;
+    --md-warning: #8a5300;
+    --md-field: #ffffff;
+    --md-shadow: 60, 64, 67;
+    --tree-key: #0b57d0;
+    --tree-string: #146c2e;
+    --tree-number: #9a4600;
+    --tree-boolean: #7b1fa2;
+    --tree-null: #444746;
+    --guide: rgba(31, 31, 31, 0.14);
+    --graph-object: #ffefc2;
+    --on-graph-object: #261a00;
+    --graph-array: #ffd8e4;
+    --on-graph-array: #31111d;
   }
 }
 :root.theme-light {
   color-scheme: light;
-  --bg: #f5f4fb;
-  --glow-violet: rgba(139, 92, 246, 0.35);
-  --glow-teal: rgba(20, 184, 166, 0.3);
-  --panel: rgba(255, 255, 255, 0.78);
-  --panel-solid: #ffffff;
-  --panel-edge: rgba(255, 255, 255, 0.9);
-  --field: #ffffff;
-  --glass: rgba(255, 255, 255, 0.7);
-  --glass-hover: #ffffff;
-  --chosen: rgba(139, 92, 246, 0.18);
-  --text: #17142b;
-  --muted: #4b4766;
-  --line: rgba(23, 20, 43, 0.08);
-  --control-border: #6e6a8a;
-  --focus: #b45309;
-  --valid: #166534;
-  --error: #b91c1c;
-  --warning: #854d0e;
-  --shadow: 0 20px 60px -24px rgba(76, 29, 149, 0.35);
+  --md-primary: #0b57d0;
+  --md-on-primary: #ffffff;
+  --md-secondary-container: #c2e7ff;
+  --md-on-secondary-container: #001d35;
+  --md-surface: #f8fafd;
+  --md-surface-container: #ffffff;
+  --md-on-surface: #1f1f1f;
+  --md-on-surface-variant: #444746;
+  --md-outline: #747775;
+  --md-outline-variant: #c4c7c5;
+  --md-inverse-surface: #303030;
+  --md-inverse-on-surface: #f2f2f2;
+  --md-error: #b3261e;
+  --md-success: #146c2e;
+  --md-warning: #8a5300;
+  --md-field: #ffffff;
+  --md-shadow: 60, 64, 67;
+  --tree-key: #0b57d0;
+  --tree-string: #146c2e;
+  --tree-number: #9a4600;
+  --tree-boolean: #7b1fa2;
+  --tree-null: #444746;
+  --guide: rgba(31, 31, 31, 0.14);
+  --graph-object: #ffefc2;
+  --on-graph-object: #261a00;
+  --graph-array: #ffd8e4;
+  --on-graph-array: #31111d;
+}
+
+/* Older names, pointed at the roles above; elevation levels 1 and 2 (spec 008 FR-5). */
+:root {
+  --bg: var(--md-surface);
+  --text: var(--md-on-surface);
+  --muted: var(--md-on-surface-variant);
+  --field: var(--md-field);
+  --control-border: var(--md-outline);
+  --line: var(--md-outline-variant);
+  --focus: var(--md-primary);
+  --valid: var(--md-success);
+  --error: var(--md-error);
+  --warning: var(--md-warning);
+  --current: var(--md-primary);
+  --elevation-1: 0 1px 2px rgba(var(--md-shadow), 0.3), 0 1px 3px 1px rgba(var(--md-shadow), 0.15);
+  --elevation-2: 0 1px 2px rgba(var(--md-shadow), 0.3), 0 2px 6px 2px rgba(var(--md-shadow), 0.15);
 }

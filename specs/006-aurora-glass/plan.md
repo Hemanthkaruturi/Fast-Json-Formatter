@@ -1,7 +1,7 @@
 ---
 id: 006-aurora-glass
 spec: spec.md
-spec_version: aa14ffafc48272bc3c9f0fe9406e0d660e427286a868b994c6a35125fa3ee20f
+spec_version: 25794cc8d43bac096362400fd625681f39eeb65c645b7d7e3dbb16e4262bb9af
 created: 2026-12-04
 ---
 
@@ -18,7 +18,7 @@ A style-only change, done almost entirely in CSS, following the repo's pattern o
 - Tree rows: `appear` runs only on `.tree li:nth-child(-n + 50)`; other rows have no animation (FR-7). Format and minify text has no animation (FR-7).
 - The result fade must replay on every new result, also when the class does not change. One small function in `main.js` restarts the animation on the result box and the output area when a result is shown (FR-5). It touches no input text (constitution: nothing logged or stored, RFC-0006 §7).
 - Font: Inter variable, Latin subset, as one `.woff2` file served from the site, declared with `@font-face` and `font-display: swap`, so a failed load falls back to the system font (FR-4, NFR-2, spec §7). The page font stack becomes `"Inter", system-ui, …`.
-- The `.workspace` layout, breakpoints, sizes (44 px controls, 16 px text) and all markup ids and labels stay as they are (FR-8, NFR-4).
+- The `.workspace` layout, breakpoints, sizes (44 px controls, 16 px text) and all markup ids and labels stay as they are (FR-8, NFR-4). Since spec 007, the layout follows spec 007 (toolbar, full-window panels) and a press ripple is added there; this plan's look and motion are unchanged. Since spec 008, the aurora look (glow, glass, gradient, Inter, floating) is replaced by Material 3; its tests of those parts are retired with spec 008.
 
 ## 2. Affected modules and files
 The repo keeps its own structure; all changes are in `src/pages/` (the page, role: pages) and `tests/browser/`.

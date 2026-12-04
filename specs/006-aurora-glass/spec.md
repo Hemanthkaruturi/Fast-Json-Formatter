@@ -8,7 +8,7 @@ author: karuturihemanth@gmail.com
 requested_by: Hemanth Karuturi
 owner: karuturihemanth@gmail.com
 implemented_by: [karuturihemanth@gmail.com]
-support: []
+support: [Hemanth Karuturi]
 extends: []
 depends_on: []
 builds_against: []
@@ -77,3 +77,7 @@ The visitors of spec 005 §2, on phone, laptop and wide screens, in light and da
 
 ## 9. Out of scope
 As RFC-0006 §9.
+
+## Changes
+- 2026-12-04: Amended by 007-workspace-layout (RFC-0007). FR-8 (layout stays as spec 005) now reads with spec 007 FR-2 to FR-5; a press ripple, ruled out in RFC-0006 §9, is added by spec 007 FR-8. Look, colours, font and motion of this spec are unchanged. Re-approval needed.
+- 2026-12-04: Look replaced by 008-material-theme (RFC-0008 supersedes RFC-0006). FR-1 to FR-6 (glow, glass, gradient, Inter, floating) give way to spec 008 FR-1 to FR-9; the result fade-in and reduced-motion handling stay. Re-approval needed.

@@ -6,8 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
 type Scheme = "dark" | "light";
 
 const SCHEME_BACKGROUND: Record<Scheme, string> = {
-  dark: "rgb(11, 10, 20)", // spec 006 FR-1
-  light: "rgb(245, 244, 251)",
+  dark: "rgb(19, 19, 20)", // Material surface (spec 008 FR-1)
+  light: "rgb(248, 250, 253)",
 };
 
 /** Parses a computed "rgb(r, g, b)" or "rgba(r, g, b, a)" colour. */
@@ -101,7 +101,8 @@ test("E2 (AC-2, NFR-3): at 390 px the output panel is below the input and nothin
   expect(overflow).toBe(0);
 });
 
-test("E3 (NFR-3): at 1920 px nothing scrolls sideways and the content is capped", async ({
+// The 80 rem cap of spec 005 is replaced by the full width of spec 007 FR-3 (24 px margins).
+test("E3 (NFR-3, spec 007 FR-3): at 1920 px nothing scrolls sideways and the panels use the full width", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -111,7 +112,7 @@ test("E3 (NFR-3): at 1920 px nothing scrolls sideways and the content is capped"
   );
   expect(overflow).toBe(0);
   const workspace = await boxOf(page, ".workspace");
-  expect(workspace.width).toBeLessThanOrEqual(1280);
+  expect(workspace.width).toBeGreaterThanOrEqual(1920 - 2 * 24);
 });
 
 test("E4 (AC-3, FR-2): Format then Minify shows only the newer result", async ({ page }) => {
@@ -189,16 +190,17 @@ test("E10 (AC-8, FR-7): every control shows a focus outline, in dark and light",
   for (const scheme of ["dark", "light"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto("/");
+    // Toolbar order of spec 007 FR-2, then the input panel (file button first, spec 008 FR-10).
     const order = [
-      "#theme-light",
-      "#theme-dark",
-      "#input-text",
-      "#file-input",
       "#check-button",
       "#format-button",
       'input[name="indent"]:checked',
       "#minify-button",
       "#tree-button",
+      "#theme-light",
+      "#theme-dark",
+      "#file-input",
+      "#input-text",
     ];
     for (const selector of order) {
       await page.keyboard.press("Tab");
@@ -221,18 +223,11 @@ test("E12 (AC-10, NFR-1): text, buttons and focus meet the contrast rule in both
     expect(contrast(textarea.text, textarea.background), `${scheme} input`).toBeGreaterThanOrEqual(
       4.5,
     );
-    // Check JSON is a gradient (spec 006 FR-3): its text must meet the rule on both end colours.
     const primary = await colours(page, "#check-button");
-    for (const stop of ["--accent", "--accent-2"]) {
-      const hex = await page.evaluate(
-        (name) => getComputedStyle(document.documentElement).getPropertyValue(name),
-        stop,
-      );
-      expect(
-        contrast(primary.text, rgbOf(hex)),
-        `${scheme} primary button on ${stop}`,
-      ).toBeGreaterThanOrEqual(4.5);
-    }
+    expect(
+      contrast(primary.text, primary.background),
+      `${scheme} primary button`,
+    ).toBeGreaterThanOrEqual(4.5);
     const secondary = await colours(page, "#minify-button");
     expect(
       contrast(secondary.text, secondary.background),
@@ -298,24 +293,26 @@ test("E17 (FR-3): the indent choice sits with Format JSON and sets its indent", 
   expect(Math.abs(format.y - indent.y)).toBeLessThan(60);
 });
 
-// Spec 006 FR-3 replaces spec 005 FR-11: one pill family, and only Check JSON has the gradient.
-test("E22 (spec 006 FR-3): buttons share one height, only Check JSON has the gradient, and the indent choice is joined", async ({
+// Spec 008 FR-3 replaces spec 006 FR-3: one pill family; only Check JSON is filled with primary.
+test("E22 (spec 008 FR-3): buttons share one height, only Check JSON is filled, and the indent choice is joined", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const names = ["Check JSON", "Format JSON", "Minify JSON", "Show tree"];
+  const primaryHex = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--md-primary"),
+  );
   const heights = [];
-  const gradient = [];
+  const filled = [];
   for (const name of names) {
     const button = page.getByRole("button", { name });
-    const box = await button.boundingBox();
-    heights.push(box?.height ?? 0);
-    const image = await button.evaluate((el) => getComputedStyle(el).backgroundImage);
-    if (image.includes("linear-gradient")) gradient.push(name);
+    heights.push((await button.boundingBox())?.height ?? 0);
+    const bg = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    if (bg === rgbOf(primaryHex)) filled.push(name);
   }
   expect(new Set(heights).size).toBe(1);
-  expect(gradient).toEqual(["Check JSON"]);
+  expect(filled).toEqual(["Check JSON"]);
   const segmented = await boxOf(page, ".indent-choice .segmented");
   const format = await boxOf(page, "#format-button");
   expect(Math.abs(segmented.y - format.y)).toBeLessThan(60);

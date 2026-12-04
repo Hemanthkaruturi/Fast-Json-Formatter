@@ -1,0 +1,148 @@
+/* The workspace layout (spec 007): a slim title bar, one toolbar, and two panels that fill the window
+   from 62 rem wide and scroll inside. Below 62 rem the panels stack, input first. */
+
+.title-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding: 1rem 0 0.75rem; /* at most 72 px high from 1280 px wide (FR-1) */
+}
+
+/* One toolbar: the actions first, then the file picker and the theme switch at the end (FR-2). */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  background: var(--md-surface-container);
+  border: 0; /* the shadow alone edges it (spec 008 FR-1) */
+  border-radius: 28px;
+  box-shadow: var(--elevation-1);
+}
+.toolbar .actions,
+.toolbar .format-group {
+  gap: 0.5rem;
+}
+.toolbar button,
+.toolbar .file-label {
+  padding: 0 0.95rem;
+}
+.toolbar .segmented span,
+.toolbar .segmented button {
+  padding: 0 0.75rem;
+}
+.toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.workspace {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.card h2,
+.panel-head {
+  flex: none;
+}
+/* The input panel head: title, then the file name and the file button on the right (spec 008 FR-10).
+   On a narrow phone the button moves to its own line rather than being cut. */
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.panel-head h2 {
+  margin: 0;
+  margin-right: auto;
+}
+.panel-head .file-label {
+  white-space: nowrap;
+}
+#input-text {
+  flex: 1;
+}
+
+/* The result panel: the message keeps its size; the text box or the tree takes the rest and scrolls
+   inside (FR-4). */
+#output-panel > * {
+  flex: none;
+}
+#result:empty {
+  min-height: 0;
+  padding: 0;
+}
+#output-area:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+#output-text {
+  flex: 1;
+  min-height: 8rem;
+}
+#output-panel .tree:not(:empty) {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Phone and narrow windows: input box at least 20 rem; the result panel at most 75% of the window,
+   scrolling inside (FR-5). */
+@media (max-width: 61.99rem) {
+  .toolbar {
+    justify-content: flex-start;
+  }
+  #input-text {
+    min-height: 20rem;
+  }
+  #output-panel {
+    max-height: 75vh;
+  }
+  #output-area textarea {
+    min-height: 14rem;
+  }
+}
+
+/* From 62 rem wide: side by side, filling the window (FR-3). */
+@media (min-width: 62rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .card {
+    min-height: 420px; /* short windows: the page scrolls instead (FR-3) */
+  }
+  #input-text {
+    min-height: 0;
+  }
+}
+@media (min-width: 62rem) and (min-height: 700px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+  .workspace {
+    flex: 1;
+    min-height: 0;
+  }
+  .card {
+    min-height: 0;
+  }
+}

@@ -1,7 +1,7 @@
 ---
 id: 005-ui-redesign
 spec: spec.md
-spec_version: 273ca783027d3a1143f7f1e1295e73a53932f75b9c2b57cbed1276ff177133ef
+spec_version: 9016333f1794efdca426d3558860a624fadc909466e3d58c8a29622e23d28a84
 status: not-run
 created: 2026-12-04
 ---
@@ -17,7 +17,7 @@ cites the step of the spec's Manual test ("spec §8 step 3") instead of repeatin
 | --- | --- | --- | --- | --- | --- |
 | E1 | Wide window: input beside output | viewport 1280 × 800 | input box and output panel have the same top edge; output left edge is right of input right edge | AC-1 | `npx playwright test look` (`look.spec.ts`) |
 | E2 | Narrow window: output below input | viewport 390 × 844 | output panel top is below the input section bottom; `scrollWidth` equals `clientWidth` | AC-2, NFR-3 | `npx playwright test look` |
-| E3 | Very wide window has no sideways scroll | viewport 1920 × 1080 | `scrollWidth` equals `clientWidth`; the content is no wider than 80 rem | NFR-3 | `npx playwright test look` |
+| E3 | Very wide window has no sideways scroll | viewport 1920 × 1080 | `scrollWidth` equals `clientWidth`; the panels use the full width less 24 px margins (spec 007 FR-3 replaced the 80 rem cap) | NFR-3 | `npx playwright test look` |
 | E4 | Format then Minify shows only the newer result | `{"name": "Ada", "tags": ["x", "y"], "score": 1.0}`, Format JSON, then Minify JSON | panel shows the minified text; the formatted text (multi-line) is gone | AC-3, FR-2 | `npx playwright test look` |
 | E5 | No tree until Show tree | the same valid object, Check JSON | `tree-view` has no rows; after Show tree it has one closed top row | AC-4, FR-3, FR-4 | `npx playwright test look` |
 | E6 | Show tree on invalid input | `{"a": 1,}`, Show tree | panel shows "Invalid JSON. Line 1, column 9" text; no tree rows | AC-5, FR-4 | `npx playwright test look` |

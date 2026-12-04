@@ -1,7 +1,7 @@
 ---
 id: 005-ui-redesign
 spec: spec.md
-spec_version: 273ca783027d3a1143f7f1e1295e73a53932f75b9c2b57cbed1276ff177133ef
+spec_version: 9016333f1794efdca426d3558860a624fadc909466e3d58c8a29622e23d28a84
 created: 2026-12-04
 ---
 
@@ -23,7 +23,8 @@ WebAssembly functions (`validate`, `format_json`, `minify_json`, `tree_json`) st
   follow spec 006's plan (the Inter font served from the site; aurora colours).
 - **Layout (FR-1, NFR-3):** a two-column grid, input left and output right, from 62 rem wide (about 992 px,
   so 1280 px is side by side). Below that the columns stack, input first. The content is capped at 80 rem,
-  so a 1920 px window shows centred columns rather than stretched ones.
+  so a 1920 px window shows centred columns rather than stretched ones. Since spec 007, the cap is gone: the
+  panels use the full width below a toolbar and fill the window (spec 007 plan).
 - **One output panel (FR-2):** the page has one output panel. Every action clears it and writes its own
   result into it: the validator's answer, the formatted text, the minified text or the tree. Nothing from
   an earlier action is kept on screen.

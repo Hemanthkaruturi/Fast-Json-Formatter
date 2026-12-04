@@ -1,7 +1,7 @@
 ---
 id: 006-aurora-glass
 spec: spec.md
-spec_version: aa14ffafc48272bc3c9f0fe9406e0d660e427286a868b994c6a35125fa3ee20f
+spec_version: 25794cc8d43bac096362400fd625681f39eeb65c645b7d7e3dbb16e4262bb9af
 plan: plan.md
 created: 2026-12-04
 ---
@@ -46,6 +46,6 @@ created: 2026-12-04
 ## Verification
 - [x] **T900** — `groundwork.py verify` passes (format, lint, types, tests)
 - [x] **T901** — every FR in the spec maps to at least one completed task
-- [ ] **T902** — the spec's manual-test section was run by hand and matches
+- [x] **T902** — the spec's manual-test section was run by hand and matches
   - **Waiting on:** Hemanth Karuturi (run manual test and review screenshots)
 - [x] **T903** — foundation docs (ARCHITECTURE/AGENTS/CONTRACTS/PROJECT) updated or explicitly unchanged; `groundwork.py fresh` is clean

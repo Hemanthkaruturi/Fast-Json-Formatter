@@ -14,9 +14,12 @@ Your JSON never leaves your device. The check runs in your browser, using WebAss
 - **Format:** formats valid JSON with 2 spaces, 4 spaces or a tab. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
 - **Minify:** removes every space, tab and line break outside strings. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
 - **Tree:** shows valid JSON up to 5 MB as a read-only tree. Each object and list opens and closes. Closed rows show their key, type and count. Arrow keys and Enter work the tree. Repeated keys are marked.
-- **Layout:** the input sits beside the result on a wide screen, and above it on a phone. Every result appears in one result panel, and a new action replaces the old result.
+- **Layout:** one toolbar holds every action; the button to open a file sits in the input panel, next to its heading. On a wide screen the input and the result sit side by side and fill the window; long results scroll inside the result panel. On a phone they stack, input first. Every result appears in one result panel, and a new action replaces the old result.
+- **Feedback:** the button you pressed shows a busy mark while it works, then stays highlighted, and the result heading names it (for example "Result · Show tree"). A short note at the bottom of the screen repeats the result for about 4 seconds (not for a drawn tree).
+- **Graph:** after Show tree, switch to Graph to see the same JSON as boxes joined by lines, left to right. Each box lists its first 20 items, with "+ N more" for the rest; the first picture opens two levels, up to 100 boxes. Drag to move, and use +, − and Fit or Ctrl+wheel to zoom.
+- **Tree look:** arrows show which rows open, faint lines mark each level, and keys, text, numbers, true/false and null each have their own colour.
 - **Light and dark:** the page follows your computer's setting until you choose Light or Dark on the page. It is dark by default.
-- **Look:** frosted-glass panels over a slow violet and teal glow, with gentle floating and fades. If your computer asks for less motion, the glow and floating stop.
+- **Look:** Google Material style in Google blue, with the Roboto font served from this site. Buttons carry icons, light up on hover and press, and show a ripple where you press. Panels lift a little on hover. If your computer asks for less motion, the ripple stops.
 - **Keyboard and contrast:** every control works with the keyboard, and the text meets WCAG AA contrast.
 
 ## Use it
@@ -102,7 +105,13 @@ This project uses GroundWork specs (a spec-first process). The product and desig
 - `DECISIONS/RFC-0005-ui-redesign.md` — decision for the new layout and look
 - `specs/005-ui-redesign/` — the spec, plan, tasks and test cases for the new layout and look
 - `DECISIONS/RFC-0006-aurora-glass-redesign.md` — decision for the aurora glass look and motion
-- `specs/006-aurora-glass/` — the spec, plan, tasks and test cases for the aurora glass look
+- `DECISIONS/RFC-0007-workspace-layout.md` — decision for the full-window workspace, toolbar, press feedback and tree look
+- `specs/007-workspace-layout/` — the spec, plan, tasks and test cases for the workspace layout
+- `specs/006-aurora-glass/` — the spec, plan, tasks and test cases for the aurora glass look (look replaced by spec 008)
+- `DECISIONS/RFC-0008-material-theme.md` — decision for the Material theme
+- `specs/008-material-theme/` — the spec, plan, tasks and test cases for the Material theme
+- `DECISIONS/RFC-0009-graph-view.md` — decision for the graph view
+- `specs/009-graph-view/` — the spec, plan, tasks and test cases for the graph view
 
 ## Limits (version 1)
 

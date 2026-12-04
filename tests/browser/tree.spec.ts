@@ -142,6 +142,8 @@ test("E20 (AC-11): clicking and typing on the tree changes neither the input nor
   await page.getByLabel("Paste JSON").fill('{"a": 1}');
   await page.getByRole("button", { name: "Check JSON" }).click();
   await page.getByRole("button", { name: "Show tree" }).click();
+  // Actions start one frame later, after the busy mark is drawn (spec 007 FR-7).
+  await expect(rows(page).first()).toBeVisible();
   const before = await rows(page).count();
 
   await rows(page).first().click();

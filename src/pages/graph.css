@@ -1,0 +1,153 @@
+/* The graph view (spec 009): a viewport the picture moves in, boxes with tinted headers, curved lines
+   and dots. Value colours are shared with the tree (tree.css). */
+
+.view-switch {
+  align-self: flex-start;
+  margin-bottom: 0.75rem;
+}
+.view-switch[hidden] {
+  display: none; /* .segmented sets a display, which would beat the hidden attribute */
+}
+
+.graph {
+  position: relative;
+  overflow: hidden;
+  min-height: 20rem;
+  margin-top: 0.25rem;
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  touch-action: none; /* a finger drag pans the picture, not the page (FR-9) */
+  cursor: grab;
+}
+#output-panel .graph:not([hidden]) {
+  flex: 1;
+}
+.graph.is-dragging {
+  cursor: grabbing;
+}
+.graph:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.graph-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.graph-links {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.graph-links path {
+  fill: none;
+  stroke: var(--md-outline);
+  stroke-width: 1.5;
+}
+
+/* Boxes: the text-box colour and outline, 12 px corners (FR-8). */
+.graph-box {
+  position: absolute;
+  width: 18rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--md-outline);
+  border-radius: 12px;
+  cursor: auto;
+}
+.graph-head {
+  display: block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 11px 11px 0 0;
+  font-weight: 600;
+}
+.graph-object .graph-head {
+  color: var(--on-graph-object);
+  background: var(--graph-object);
+}
+.graph-array .graph-head {
+  color: var(--on-graph-array);
+  background: var(--graph-array);
+}
+.graph-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem 0;
+}
+.graph-list > li {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 0.5rem 0 0.75rem;
+  white-space: pre;
+  overflow: hidden;
+}
+.graph-list .value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.graph-list .count {
+  color: var(--muted);
+}
+
+/* Dots: a 24 px target around a 10 px mark; a ring when closed, filled when open (FR-5). */
+.graph-dot,
+.graph-more {
+  height: 24px;
+  padding: 0;
+  color: var(--md-primary);
+  background: transparent;
+  box-shadow: none;
+}
+.graph-dot {
+  flex: none;
+  width: 24px;
+  margin-left: auto;
+  border-radius: 50%;
+}
+.graph-dot::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.graph-dot[aria-expanded="true"]::after {
+  background: currentColor;
+}
+.graph-more {
+  padding: 0 0.4rem;
+  font: inherit;
+  border-radius: 6px;
+}
+.graph-dot:hover,
+.graph-more:hover {
+  box-shadow: none;
+}
+.graph-dot:focus-visible,
+.graph-more:focus-visible {
+  outline-offset: 0;
+}
+
+.graph-controls {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: flex;
+  gap: 0.25rem;
+}
+.graph-controls button {
+  min-width: 44px;
+  padding: 0 0.9rem;
+  box-shadow: var(--elevation-1);
+}

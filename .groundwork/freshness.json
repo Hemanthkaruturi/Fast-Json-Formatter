@@ -1,24 +1,24 @@
 {
   "AGENTS.md": {
-    "at": "2026-12-04T08:57:26+0000",
+    "at": "2026-12-04T09:50:53+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796374646,
+    "epoch": 1796377853,
     "hash": "75fb49f4ed33d38d",
     "snapshot": {
       "signals": {
         ".github/workflows/pages.yml": "1f61d612f77d9ff6",
         "Cargo.toml": "85c4da6c17ff26f1",
-        "package.json": "119b1eb8e97863a8",
+        "package.json": "f12c5b7b4cb7507e",
         "src/pages/pkg/package.json": "0bd5118525981d8e",
         "src/wiring/Cargo.toml": "08bc4bd1b09e7cd6"
       }
     }
   },
   "ARCHITECTURE.md": {
-    "at": "2026-12-04T08:57:18+0000",
+    "at": "2026-12-04T10:20:39+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796374638,
-    "hash": "2e1a83f3e1096fcc",
+    "epoch": 1796379639,
+    "hash": "737e37addf8ea0db",
     "snapshot": {
       "layout": {
         "mode": "\"standard\"",
@@ -31,12 +31,15 @@
         "RFC-0003-minify-json",
         "RFC-0004-tree-view",
         "RFC-0005-ui-redesign",
-        "RFC-0006-aurora-glass-redesign"
+        "RFC-0006-aurora-glass-redesign",
+        "RFC-0007-workspace-layout",
+        "RFC-0008-material-theme",
+        "RFC-0009-graph-view"
       ],
       "signals": {
         ".github/workflows/pages.yml": "1f61d612f77d9ff6",
         "Cargo.toml": "85c4da6c17ff26f1",
-        "package.json": "119b1eb8e97863a8",
+        "package.json": "f12c5b7b4cb7507e",
         "src/pages/pkg/package.json": "0bd5118525981d8e",
         "src/wiring/Cargo.toml": "08bc4bd1b09e7cd6"
       },

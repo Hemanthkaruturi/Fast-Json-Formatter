@@ -90,14 +90,14 @@
     "changes": 0
   },
   "specs/005-ui-redesign/spec.md": {
-    "hash": "273ca783027d3a1143f7f1e1295e73a53932f75b9c2b57cbed1276ff177133ef",
+    "hash": "9016333f1794efdca426d3558860a624fadc909466e3d58c8a29622e23d28a84",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T08:57:45+0000"
+        "at": "2026-12-04T09:21:31+0000"
       }
     ],
-    "changes": 6
+    "changes": 7
   },
   "DECISIONS/RFC-0006-aurora-glass-redesign.md": {
     "hash": "c1c8872abee25030f19d9734c301f600a356d4b97485252f5142518fae91f2ce",
@@ -110,11 +110,71 @@
     "changes": 0
   },
   "specs/006-aurora-glass/spec.md": {
-    "hash": "aa14ffafc48272bc3c9f0fe9406e0d660e427286a868b994c6a35125fa3ee20f",
+    "hash": "25794cc8d43bac096362400fd625681f39eeb65c645b7d7e3dbb16e4262bb9af",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T08:42:16+0000"
+        "at": "2026-12-04T09:41:37+0000"
+      }
+    ],
+    "changes": 2
+  },
+  "DECISIONS/RFC-0007-workspace-layout.md": {
+    "hash": "0c2dc729a2d7fbf144a54e5776e3ba256eb81569c75e7139dd31a2c9d6132780",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T09:10:09+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "specs/007-workspace-layout/spec.md": {
+    "hash": "434d2e54f4675e372d8f1009767ff180473a1932264492a66f34b2da0eab3d70",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T09:41:46+0000"
+      }
+    ],
+    "changes": 1
+  },
+  "DECISIONS/RFC-0008-material-theme.md": {
+    "hash": "1a56bbba35b5865cc2b37b91999f4a53a3fdbd3155056c23545fd85677143b27",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T09:29:26+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "specs/008-material-theme/spec.md": {
+    "hash": "89080e26bc4dc1ea0c148752d6579445cb80e19394d48eab79cdc4c7af9965eb",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T09:57:34+0000"
+      }
+    ],
+    "changes": 2
+  },
+  "DECISIONS/RFC-0009-graph-view.md": {
+    "hash": "28b6a05ac45474471bb20094dcebaebbb6c3eb62a22e582da24c1c8834c3a949",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T10:09:54+0000"
+      }
+    ],
+    "changes": 1
+  },
+  "specs/009-graph-view/spec.md": {
+    "hash": "168704ff4edc846563489a37834187fc367654362413314fbbd3c0d40735a3ee",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T10:07:28+0000"
       }
     ],
     "changes": 0

@@ -39,10 +39,8 @@ function rowElement(row, active) {
 
 function valueElements(row) {
   const fragment = document.createDocumentFragment();
-  const content = row.type === "string" ? row.text.slice(1, -1) : row.text;
-  const cut = content.length > CUT_LENGTH;
-  const shown = cut ? `${quoteOf(row)}${content.slice(0, CUT_LENGTH)}…` : row.text;
-  fragment.append(textSpan(shown, "value"));
+  const { shown, cut } = cutValue(row);
+  fragment.append(valueSpan(row, shown));
   fragment.append(textSpan(` (${row.type})`, "type"));
   if (cut) {
     const button = document.createElement("button");
@@ -54,19 +52,38 @@ function valueElements(row) {
   return fragment;
 }
 
+/** A value's text, cut at 80 characters with "…" (FR-5); the graph shows the same (spec 009 FR-3). */
+export function cutValue(row) {
+  const content = row.type === "string" ? row.text.slice(1, -1) : row.text;
+  const cut = content.length > CUT_LENGTH;
+  const shown = cut ? `${quoteOf(row)}${content.slice(0, CUT_LENGTH)}…` : row.text;
+  return { shown, cut };
+}
+
+/** A value in its type's colour (spec 007 FR-10). */
+export function valueSpan(row, text) {
+  return textSpan(text, `value value-${valueKind(row)}`);
+}
+
+/** The colour group of a value (spec 007 FR-10): the core calls true, false and null all "literal". */
+function valueKind(row) {
+  if (row.type !== "literal") return row.type;
+  return row.text === "null" ? "null" : "boolean";
+}
+
 /** Strings keep their opening quote when cut, so the text reads as a string. */
 function quoteOf(row) {
   return row.type === "string" ? '"' : "";
 }
 
-function textSpan(text, className) {
+export function textSpan(text, className) {
   const span = document.createElement("span");
   span.textContent = text;
   if (className) span.className = className;
   return span;
 }
 
-function isContainer(row) {
+export function isContainer(row) {
   return row.type === "object" || row.type === "array";
 }
 

@@ -2,8 +2,16 @@
 // the input, nothing is stored, and nothing is logged (CONSTITUTION guardrails). Every action writes into
 // the one output panel, and a new action replaces what the panel showed (spec 005, FR-2).
 
-import init, { format_json, minify_json, tree_json, validate } from "./pkg/jsonformatter_web.js";
+import init, {
+  format_json,
+  minify_json,
+  tree_children_json,
+  tree_json,
+  validate,
+} from "./pkg/jsonformatter_web.js";
 import { drawTree } from "./tree.js";
+import { drawGraph } from "./graph.js";
+import { resetCurrent, runAction } from "./feedback.js";
 
 const MAX_BYTES = 100 * 1024 * 1024; // matches the core's limit
 const SHOW_LIMIT_BYTES = 5 * 1024 * 1024; // larger results are download only (FR-6)
@@ -21,6 +29,13 @@ const outputText = document.getElementById("output-text");
 const outputNote = document.getElementById("output-note");
 const downloadLink = document.getElementById("download-link");
 const treeView = document.getElementById("tree-view");
+const graphView = document.getElementById("graph-view");
+const viewSwitch = document.getElementById("view-switch");
+const viewButtons = {
+  tree: document.getElementById("view-tree"),
+  graph: document.getElementById("view-graph"),
+};
+const fileNameText = document.getElementById("file-name");
 
 const FORMAT_OUTPUT = {
   word: "Formatted",
@@ -46,6 +61,8 @@ const ready = init().then(
 let currentFile = null;
 // The object URL of the download shown in the panel, revoked when the panel is cleared.
 let downloadUrl = null;
+// Draws the graph of the last tree the first time Graph is chosen; null once it is drawn or cleared.
+let pendingGraph = null;
 
 /** Human-readable size, e.g. "1.5 MB". */
 function formatSize(bytes) {
@@ -118,6 +135,10 @@ function clearOutput() {
   outputNote.textContent = "";
   downloadLink.hidden = true;
   treeView.replaceChildren();
+  graphView.replaceChildren();
+  pendingGraph = null;
+  viewSwitch.hidden = true;
+  showView("tree");
   if (downloadUrl !== null) {
     URL.revokeObjectURL(downloadUrl);
     downloadUrl = null;
@@ -226,26 +247,58 @@ async function onShowTree() {
     return;
   }
   drawTree(treeView, tree.rows[0], (index) => tree_json(source.bytes, index).rows);
+  pendingGraph = () =>
+    drawGraph(
+      graphView,
+      tree.rows[0],
+      (indexes) => tree_children_json(source.bytes, Uint32Array.from(indexes)),
+      show,
+    );
+  viewSwitch.hidden = false;
+}
+
+/** Shows the tree or the graph (spec 009 FR-1); the graph is drawn the first time it is chosen. */
+function showView(choice) {
+  treeView.hidden = choice !== "tree";
+  graphView.hidden = choice !== "graph";
+  for (const [name, button] of Object.entries(viewButtons)) {
+    button.setAttribute("aria-pressed", String(name === choice));
+  }
+  if (choice === "graph" && pendingGraph) {
+    const draw = pendingGraph;
+    pendingGraph = null;
+    draw();
+  }
 }
 
 input.addEventListener("input", () => {
   currentFile = null;
+  fileNameText.textContent = "";
 });
 
 // Opening a file only loads it; the check runs when the user presses Check JSON (spec 001, amended).
 fileInput.addEventListener("change", () => {
   currentFile = fileInput.files[0] ?? null;
+  // The picker's own "file chosen" text is hidden with the input, so the page shows the name (spec 007).
+  fileNameText.textContent = currentFile ? currentFile.name : "";
   clearOutput();
+  resetCurrent();
 });
 
-checkButton.addEventListener("click", onCheck);
+// Every action runs through runAction, which shows the busy and current marks (spec 007).
+checkButton.addEventListener("click", () => runAction(checkButton, onCheck));
 formatButton.addEventListener("click", () =>
-  onConvert((bytes) => format_json(bytes, selectedIndent()), FORMAT_OUTPUT),
+  runAction(formatButton, () =>
+    onConvert((bytes) => format_json(bytes, selectedIndent()), FORMAT_OUTPUT),
+  ),
 );
 minifyButton.addEventListener("click", () =>
-  onConvert((bytes) => minify_json(bytes), MINIFY_OUTPUT),
+  runAction(minifyButton, () => onConvert((bytes) => minify_json(bytes), MINIFY_OUTPUT)),
 );
-treeButton.addEventListener("click", onShowTree);
+treeButton.addEventListener("click", () => runAction(treeButton, onShowTree));
+for (const [choice, button] of Object.entries(viewButtons)) {
+  button.addEventListener("click", () => showView(choice));
+}
 
 // The light/dark switch (FR-12). The choice overrides the computer's setting and is saved in this
 // browser only: the value is "light" or "dark", never the input (FR-9).

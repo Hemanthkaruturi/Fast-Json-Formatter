@@ -22,3 +22,20 @@
 {"ts": "2026-12-04T08:40:54+0000", "event": "requested", "ref": "RFC-0006-aurora-glass-redesign", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
 {"ts": "2026-12-04T08:41:13+0000", "event": "created", "ref": "006-aurora-glass", "by": "karuturihemanth@gmail.com"}
 {"ts": "2026-12-04T08:57:34+0000", "event": "implemented", "ref": "006-aurora-glass", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
+{"ts": "2026-12-04T09:05:25+0000", "event": "created", "ref": "RFC-0007-workspace-layout", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T09:09:13+0000", "event": "requested", "ref": "RFC-0007-workspace-layout", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T09:11:31+0000", "event": "support", "ref": "006-aurora-glass", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T09:11:36+0000", "event": "deployed", "ref": "006-aurora-glass", "by": "karuturihemanth@gmail.com", "env": "prod", "version": "9f1dbc3", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T09:11:36+0000", "event": "created", "ref": "007-workspace-layout", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T09:20:43+0000", "event": "implemented", "ref": "007-workspace-layout", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
+{"ts": "2026-12-04T09:27:24+0000", "event": "created", "ref": "RFC-0008-material-theme", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T09:29:10+0000", "event": "requested", "ref": "RFC-0008-material-theme", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T09:30:12+0000", "event": "support", "ref": "007-workspace-layout", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T09:30:13+0000", "event": "created", "ref": "008-material-theme", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T09:50:54+0000", "event": "implemented", "ref": "008-material-theme", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
+{"ts": "2026-12-04T10:03:37+0000", "event": "created", "ref": "RFC-0009-graph-view", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T10:05:49+0000", "event": "requested", "ref": "RFC-0009-graph-view", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T10:06:18+0000", "event": "created", "ref": "009-graph-view", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T10:20:40+0000", "event": "implemented", "ref": "009-graph-view", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
+{"ts": "2026-12-04T10:24:16+0000", "event": "support", "ref": "009-graph-view", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T10:24:16+0000", "event": "support", "ref": "008-material-theme", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
