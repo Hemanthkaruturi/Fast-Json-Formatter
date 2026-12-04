@@ -1,11 +1,12 @@
 {
   "AGENTS.md": {
-    "at": "2026-12-04T05:55:56+0000",
+    "at": "2026-12-04T06:04:17+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796363756,
+    "epoch": 1796364257,
     "hash": "75fb49f4ed33d38d",
     "snapshot": {
       "signals": {
+        ".github/workflows/pages.yml": "1f61d612f77d9ff6",
         "Cargo.toml": "85c4da6c17ff26f1",
         "package.json": "5c7b31ca3831d197",
         "src/pages/pkg/package.json": "0bd5118525981d8e",
@@ -14,10 +15,10 @@
     }
   },
   "ARCHITECTURE.md": {
-    "at": "2026-12-04T05:55:56+0000",
+    "at": "2026-12-04T06:04:17+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796363756,
-    "hash": "458dee1542e7d89f",
+    "epoch": 1796364257,
+    "hash": "d0f99151ba755ec8",
     "snapshot": {
       "layout": {
         "mode": "\"standard\"",
@@ -29,6 +30,7 @@
         "RFC-0002-format-json"
       ],
       "signals": {
+        ".github/workflows/pages.yml": "1f61d612f77d9ff6",
         "Cargo.toml": "85c4da6c17ff26f1",
         "package.json": "5c7b31ca3831d197",
         "src/pages/pkg/package.json": "0bd5118525981d8e",
@@ -50,10 +52,10 @@
     "snapshot": {}
   },
   "PROJECT.md": {
-    "at": "2026-12-04T04:26:43+0000",
+    "at": "2026-12-04T06:04:57+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796358403,
-    "hash": "79bb03eff481b28e",
+    "epoch": 1796364297,
+    "hash": "b95d96bcd86925d5",
     "snapshot": {}
   }
 }

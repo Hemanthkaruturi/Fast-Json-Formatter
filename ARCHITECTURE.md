@@ -55,8 +55,10 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
 
 ## Deployment and environments
 - Hosting: GitHub Pages (static files only).
-- Pipeline (proposed by the agent, user said "you decide"; to confirm): GitHub Actions on every push to main runs
-  the quality gates, builds the WebAssembly module with wasm-pack, runs the browser tests, then publishes to GitHub Pages.
+- Pipeline (`.github/workflows/pages.yml`, confirmed by the user and live since 2026-12-04): GitHub Actions on every push
+  to main runs the Rust tests, builds the WebAssembly module with wasm-pack, runs the browser tests, then publishes
+  `src/pages` to GitHub Pages. The quality gates in AGENTS.md run locally, not in this workflow.
+- Live site: https://hemanthkaruturi.github.io/Fast-Json-Formatter/ (public).
 - Environments: one production site only. No staging copy for now.
 - Rollback: redeploy the previous good commit from the Actions run history.
 
