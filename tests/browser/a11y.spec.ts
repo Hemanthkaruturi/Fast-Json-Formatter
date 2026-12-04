@@ -6,13 +6,13 @@ test("AC-9: every control can be reached with Tab and shows a focus outline", as
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Paste JSON")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Check JSON" })).toBeFocused();
-  await page.keyboard.press("Tab");
   await expect(page.locator("#file-input")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Check JSON" })).toBeFocused();
 
   const outline = await page
-    .locator("#file-input")
-    .evaluate((el) => getComputedStyle(el).outlineStyle);
+    .getByRole("button", { name: "Check JSON" })
+    .evaluate((el) => getComputedStyle(el, ":focus-visible").outlineStyle);
   expect(outline).not.toBe("none");
 });
 

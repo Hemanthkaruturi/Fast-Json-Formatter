@@ -1,7 +1,7 @@
 ---
 id: 004-tree-view
 spec: spec.md
-spec_version: 1fcf50e41ff08660f1cfab189c4e39b307dcd81b8dd76fcdf61172e3c549a35a
+spec_version: 765b5bb09752014287670f63ba9c50c02fb0926681edcc58ce11035094537b69
 status: passed
 created: 2026-12-04
 ---
@@ -20,12 +20,12 @@ created: 2026-12-04
 | E8 | Over 5 MB, not scanned | 5 MB + 1 byte of `x` (not JSON) | `NotShown`; not `Invalid`, which proves nothing was scanned | FR-9 | `cargo test tree_` |
 | E9 | Invalid input | `{"a": 1,}` | `Invalid` at line 1, column 9, same message as the validator | FR-9 | `cargo test tree_` |
 | E10 | Top row, then children; wiring answers | `[1, 2]`; `{"name": "Ada", "tags": ["x", "y"]}`; invalid object; 5 MB + 1 byte | top row only, then the children of a row; the validator's invalid object; `tree_not_shown` | FR-1, FR-2, FR-9 | `cargo test tree_` and `cargo test --workspace` |
-| E11 | Closed top level, then open | `{"name": "Ada", "tags": ["x", "y"]}` pasted, Check JSON | one closed row for the file; opening it shows `name` "Ada" and `tags: array (2 items)` | AC-1 | `npx playwright test tree` |
+| E11 | Closed top level, then open | `{"name": "Ada", "tags": ["x", "y"]}` pasted, Check JSON, Show tree | one closed row for the file; opening it shows `name` "Ada" and `tags: array (2 items)` | AC-1 | `npx playwright test tree` |
 | E12 | List opens to its items | `[1, 2, 3]` | closed row reads "array (3 items)"; opening shows three items | AC-2 | `npx playwright test tree` |
 | E13 | Long text is cut | an object whose value is 200 `a` characters | 80 characters shown, and a control that shows the rest | AC-3 | `npx playwright test tree` |
 | E14 | Repeated key in the tree | `{"id": 1, "id": 2}` opened | both `id` entries in order, the second marked as a repeat | AC-4 | `npx playwright test tree` |
 | E15 | Invalid input | `{"a": 1,}` | the validator's error; no tree rows | AC-5 | `npx playwright test tree` |
-| E16 | 5 MB shows its top level in time | generated 5 MB valid list | top-level row visible within 2 seconds of Check JSON | AC-6 | `npx playwright test tree` |
+| E16 | 5 MB shows its top level in time | generated 5 MB valid list | top-level row visible within 2 seconds of Show tree | AC-6 | `npx playwright test tree` |
 | E17 | Over 5 MB, no tree | generated valid list of about 5.2 MB | the note says the tree is not shown for input that large; no rows | AC-7 | `npx playwright test tree` |
 | E18 | Keyboard path | Tab to the tree, arrow keys, Enter | arrows move the focus between rows; Enter opens and closes; focus outline visible | AC-8 | `npx playwright test tree` |
 | E19 | No network request carries the input | `{"a": "zztreemarker"}`, network log open | no request URL or body contains the marker; the input is not stored | AC-9 | `npx playwright test tree` |

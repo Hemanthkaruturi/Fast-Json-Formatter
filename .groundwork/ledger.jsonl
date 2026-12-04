@@ -16,3 +16,5 @@
 {"ts": "2026-12-04T06:26:08+0000", "event": "created", "ref": "004-tree-view", "by": "karuturihemanth@gmail.com"}
 {"ts": "2026-12-04T06:42:12+0000", "event": "implemented", "ref": "004-tree-view", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
 {"ts": "2026-12-04T06:42:12+0000", "event": "support", "ref": "004-tree-view", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T06:47:44+0000", "event": "created", "ref": "RFC-0005-ui-redesign", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T06:48:48+0000", "event": "created", "ref": "005-ui-redesign", "by": "karuturihemanth@gmail.com"}

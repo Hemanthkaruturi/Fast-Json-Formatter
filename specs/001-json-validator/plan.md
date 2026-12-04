@@ -1,7 +1,7 @@
 ---
 id: 001-json-validator
 spec: spec.md
-spec_version: 10c7443d62363416f4945345f613e9637ac7fa5d854e6200c85dc78292370be4
+spec_version: 3d83f3c2fe3eaa14c7b04c91716183a2bea3db11361a3780c3e8fb038d80f80b
 created: 2026-12-04
 ---
 

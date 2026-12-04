@@ -22,7 +22,7 @@ approved_by: [karuturihemanth@gmail.com]
 Users cannot see the shape of a large valid JSON file without reading all of its raw text. This feature adds a read-only tree to the page (RFC-0004 §2).
 
 ## 2. Users and context
-Developers who paste or open a valid JSON file and want to find a part of it. The tree is shown only after the validator accepts the input (RFC-0004 §4), so it uses the validator's answer and adds no new checks.
+Developers who paste or open a valid JSON file and want to find a part of it. The tree is shown only after the validator accepts the input (RFC-0004 §4), and only when the user presses Show tree (RFC-0005 §4). It uses the validator's answer and adds no new checks.
 
 ## 3. User stories
 - **US-1**: As a developer, I want to open and close the parts of a valid JSON file so that I can find what I need without reading all of the raw text.
@@ -46,13 +46,13 @@ Developers who paste or open a valid JSON file and want to find a part of it. Th
 - **NFR-3**: The page MUST NOT load any third-party script for the tree.
 
 ## 6. Acceptance criteria
-- **AC-1**: Given valid JSON `{"name": "Ada", "tags": ["x", "y"]}`, when the user checks it, then the tree shows one closed row for the file, and opening it shows `name` with the string "Ada" and `tags: array (2 items)`. (covers FR-1, FR-2, FR-3, FR-4)
+- **AC-1**: Given valid JSON `{"name": "Ada", "tags": ["x", "y"]}`, when the user checks it and presses Show tree, then the tree shows one closed row for the file, and opening it shows `name` with the string "Ada" and `tags: array (2 items)`. (covers FR-1, FR-2, FR-3, FR-4)
 - **AC-2**: Given valid JSON with a list of three items, when the user opens the list, then its three items appear and the list row shows "array (3 items)" while closed. (covers FR-3)
 - **AC-3**: Given a string value of 200 characters, when the tree shows it, then 80 characters appear, and a control shows the rest. (covers FR-5)
 - **AC-4**: Given valid JSON `{"id": 1, "id": 2}`, when the user opens the object, then both `id` entries appear, in order, and each is marked as a repeat. (covers FR-6)
 - **AC-5**: Given invalid input `{"a": 1,}`, when the user checks it, then the page shows the validator's error and no tree. (covers FR-9)
-- **AC-6**: Given a valid input of 5 MB or less, when the user checks it, then the tree shows its top level within 2 seconds. (covers NFR-1)
-- **AC-7**: Given a valid input over 5 MB, when the user checks it, then no tree is shown and the page says the input is too large for the tree. (covers FR-9)
+- **AC-6**: Given a valid input of 5 MB or less, when the user checks it and presses Show tree, then the tree shows its top level within 2 seconds. (covers NFR-1)
+- **AC-7**: Given a valid input over 5 MB, when the user checks it and presses Show tree, then no tree is shown and the page says the input is too large for the tree. (covers FR-9)
 - **AC-8**: Given the tree on the page, when the user uses only the keyboard, then arrow keys move between rows, Enter opens and closes a row, and the focus is visible. (covers FR-8, NFR-2)
 - **AC-9**: Given any input, when the tree is built, then no network request carries the input and nothing is stored or logged. (covers FR-10)
 - **AC-10**: Given the tree on the page, when the user looks at it, then the text and controls meet WCAG AA contrast. (covers NFR-2)
@@ -66,13 +66,16 @@ Developers who paste or open a valid JSON file and want to find a part of it. Th
 
 ## 8. Manual test
 1. Open the page (README "Run it locally"). Paste `{"name": "Ada", "tags": ["x", "y"], "score": 1.0}` and press Check JSON. Expect "Valid".
-2. Find the Tree section. Expect one closed row for the file, labelled as an object with 3 keys.
+2. Press Show tree. Expect one closed row for the file, labelled as an object with 3 keys.
 3. Open the row. Expect `name` as a string, `tags` as "array (2 items)" and `score` as the number `1.0`.
 4. Paste `{"id": 1, "id": 2}`. Open the tree. Expect both `id` entries in order, each marked as a repeat.
 5. Paste a string value of more than 80 characters inside an object. Open the tree. Expect 80 characters and a control that shows the rest.
 6. Paste `{"a": 1,}`. Expect the validator's error and no tree.
-7. Open `tests/data/sample-10000-records.json` and check it. Expect the tree top level to appear within 2 seconds. Open one record. Expect its fields.
+7. Open `tests/data/sample-10000-records.json`, check it and press Show tree. Expect the tree top level to appear within 2 seconds. Open one record. Expect its fields.
 8. Use only the keyboard: Tab to the tree, press the arrow keys to move between rows, press Enter to open and close one. Expect a visible focus marker on the row.
 
 ## 9. Out of scope
 As RFC-0004 §9.
+
+## Changes
+- 2026-12-04: The tree is drawn only when the user presses Show tree, not automatically after a check. Changed for RFC-0005 (feature 005-ui-redesign). Affected: the Problem and Users sections, AC-1, AC-6, AC-7 and manual test steps 2 and 7.

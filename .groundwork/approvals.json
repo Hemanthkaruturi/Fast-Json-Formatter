@@ -10,14 +10,14 @@
     "changes": 0
   },
   "specs/001-json-validator/spec.md": {
-    "hash": "10c7443d62363416f4945345f613e9637ac7fa5d854e6200c85dc78292370be4",
+    "hash": "3d83f3c2fe3eaa14c7b04c91716183a2bea3db11361a3780c3e8fb038d80f80b",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T05:01:25+0000"
+        "at": "2026-12-04T06:52:43+0000"
       }
     ],
-    "changes": 3
+    "changes": 4
   },
   "DECISIONS/RFC-0002-format-json.md": {
     "hash": "3d23fd39801be6d691d8f4379e9e52aabadb79f65249ebe1488bd2b14063e442",
@@ -70,13 +70,33 @@
     "changes": 0
   },
   "specs/004-tree-view/spec.md": {
-    "hash": "1fcf50e41ff08660f1cfab189c4e39b307dcd81b8dd76fcdf61172e3c549a35a",
+    "hash": "765b5bb09752014287670f63ba9c50c02fb0926681edcc58ce11035094537b69",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T06:27:11+0000"
+        "at": "2026-12-04T06:50:49+0000"
+      }
+    ],
+    "changes": 1
+  },
+  "DECISIONS/RFC-0005-ui-redesign.md": {
+    "hash": "8b678a294eb1f82e865f042b297c751e20ab976762ff7d58fabac3961d40d82d",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T06:48:34+0000"
       }
     ],
     "changes": 0
+  },
+  "specs/005-ui-redesign/spec.md": {
+    "hash": "832f8d5a4cc22af83bc955eb7bbe0bc4403fc0940ef6573163e1831b20c426f2",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T07:09:32+0000"
+      }
+    ],
+    "changes": 3
   }
 }

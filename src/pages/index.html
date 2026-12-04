@@ -15,61 +15,50 @@
       </p>
     </header>
 
-    <main>
-      <section aria-labelledby="input-heading">
+    <main class="workspace">
+      <section class="card" aria-labelledby="input-heading">
         <h2 id="input-heading">Input</h2>
         <label for="input-text">Paste JSON</label>
-        <textarea id="input-text" rows="10" spellcheck="false"></textarea>
+        <textarea id="input-text" rows="12" spellcheck="false"></textarea>
 
-        <div class="actions">
-          <button type="button" id="check-button">Check JSON</button>
-          <label class="file-label" for="file-input"> Or open a file (up to 100 MB) </label>
+        <div class="file-row">
+          <label class="file-label" for="file-input">Or open a file (up to 100 MB)</label>
           <input type="file" id="file-input" accept=".json,application/json,text/plain" />
         </div>
+
+        <div class="actions">
+          <button type="button" class="button-primary" id="check-button">Check JSON</button>
+          <div class="format-group">
+            <button type="button" class="button-secondary" id="format-button">Format JSON</button>
+            <fieldset class="indent-choice">
+              <legend>Indent</legend>
+              <div class="segmented">
+                <label
+                  ><input type="radio" name="indent" value="2" checked /><span
+                    >2 spaces</span
+                  ></label
+                >
+                <label><input type="radio" name="indent" value="4" /><span>4 spaces</span></label>
+                <label><input type="radio" name="indent" value="tab" /><span>Tab</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <button type="button" class="button-secondary" id="minify-button">Minify JSON</button>
+          <button type="button" class="button-secondary" id="tree-button">Show tree</button>
+        </div>
       </section>
 
-      <section aria-labelledby="result-heading" class="result-section">
+      <section class="card" id="output-panel" aria-labelledby="result-heading">
         <h2 id="result-heading">Result</h2>
         <div id="result" class="result" aria-live="polite"></div>
-      </section>
 
-      <section aria-labelledby="format-heading" class="result-section">
-        <h2 id="format-heading">Format</h2>
-        <fieldset class="indent-choice">
-          <legend>Indent</legend>
-          <label><input type="radio" name="indent" value="2" checked /> 2 spaces</label>
-          <label><input type="radio" name="indent" value="4" /> 4 spaces</label>
-          <label><input type="radio" name="indent" value="tab" /> Tab</label>
-        </fieldset>
-        <div class="actions">
-          <button type="button" id="format-button">Format JSON</button>
-        </div>
-        <div id="format-result" class="result" aria-live="polite"></div>
         <div id="output-area" hidden>
-          <label for="output-text">Formatted JSON</label>
-          <textarea id="output-text" rows="12" readonly spellcheck="false"></textarea>
+          <label for="output-text" id="output-label">Formatted JSON</label>
+          <textarea id="output-text" rows="14" readonly spellcheck="false"></textarea>
           <p id="output-note" class="output-note"></p>
-          <a id="download-link" class="button-link" hidden>Download formatted file</a>
+          <a id="download-link" class="button-link" hidden>Download file</a>
         </div>
-      </section>
 
-      <section aria-labelledby="minify-heading" class="result-section">
-        <h2 id="minify-heading">Minify</h2>
-        <div class="actions">
-          <button type="button" id="minify-button">Minify JSON</button>
-        </div>
-        <div id="minify-result" class="result" aria-live="polite"></div>
-        <div id="minify-output-area" hidden>
-          <label for="minify-output-text">Minified JSON</label>
-          <textarea id="minify-output-text" rows="12" readonly spellcheck="false"></textarea>
-          <p id="minify-output-note" class="output-note"></p>
-          <a id="minify-download-link" class="button-link" hidden>Download minified file</a>
-        </div>
-      </section>
-
-      <section aria-labelledby="tree-heading" class="result-section">
-        <h2 id="tree-heading">Tree</h2>
-        <p id="tree-result" class="output-note"></p>
         <ul id="tree-view" class="tree" role="tree" aria-label="JSON tree"></ul>
       </section>
     </main>

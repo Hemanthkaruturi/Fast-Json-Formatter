@@ -33,7 +33,7 @@ test("E16 (AC-5): invalid input shows the validator's error and no output or dow
 }) => {
   await page.goto("/");
   await formatText(page, '{"a": 1,}');
-  await expect(page.locator("#format-result")).toContainText("Line 1, column 9");
+  await expect(page.locator("#result")).toContainText("Line 1, column 9");
   await expect(page.locator("#output-area")).toBeHidden();
   await expect(page.locator("#download-link")).toBeHidden();
 });
@@ -110,9 +110,7 @@ test("E26 (AC-9): a file one byte over 100 MB is refused and not formatted", asy
     await page.goto("/");
     await page.locator("#file-input").setInputFiles(big);
     await page.getByRole("button", { name: "Format JSON" }).click();
-    await expect(page.locator("#format-result")).toContainText(
-      "File is over 100 MB. It was not read.",
-    );
+    await expect(page.locator("#result")).toContainText("File is over 100 MB. It was not read.");
     await expect(page.locator("#output-area")).toBeHidden();
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -127,7 +125,7 @@ test("E27 (AC-12): the whole format path works from the keyboard, with a visible
   await page.getByRole("radio", { name: "2 spaces" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "4 spaces" })).toBeChecked();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
   await expect(page.getByRole("button", { name: "Format JSON" })).toBeFocused();
   const focusVisible = await page.evaluate(() => document.activeElement?.matches(":focus-visible"));
   expect(focusVisible).toBe(true);

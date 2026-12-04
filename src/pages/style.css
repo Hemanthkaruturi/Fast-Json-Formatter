@@ -1,14 +1,40 @@
-/* Colours are chosen to meet WCAG AA contrast (4.5:1 for text) on white. */
+/* Colours follow the computer's setting (FR-5). The default is the dark set; the light set applies
+   only when the computer reports light, so a computer that reports nothing gets dark (spec 005 §7).
+   Every pair is chosen to meet WCAG AA: 4.5:1 for text, 3:1 for controls and focus (NFR-1). */
 :root {
-  --text: #1a1a1a; /* 17.40:1 on white */
-  --valid: #1b5e20; /* 7.87:1 on white; 7.00:1 on --valid-bg */
-  --valid-bg: #e8f5e9;
-  --error: #b71c1c; /* 6.57:1 on white; 5.74:1 on --error-bg */
-  --error-bg: #fdecea;
-  --warning: #7a4a00; /* 7.48:1 on white; 6.65:1 on --valid-bg */
-  --warning-bg: #fff4e0;
-  --focus: #0b57d0; /* 6.39:1 on white (focus outline) */
-  --border: #6b6b6b; /* 5.33:1 on white (input border) */
+  color-scheme: dark;
+  --bg: #0f1115; /* page */
+  --surface: #171a21; /* cards */
+  --surface-2: #232834; /* buttons that are not the main action */
+  --text: #e6e9ef; /* 15.0:1 on --surface */
+  --muted: #aab3c2; /* 8.9:1 on --surface */
+  --line: #2a2f3a; /* decorative edges only */
+  --control-border: #7b8496; /* 4.4:1 on --surface (control edges) */
+  --accent: #7c9cff; /* main action button */
+  --on-accent: #0b0d12; /* 7.0:1 on --accent */
+  --focus: #ffd166; /* focus ring, 12:1 on --surface */
+  --valid: #7ee787; /* 11:1 on --surface */
+  --error: #ff8a80; /* 8.2:1 on --surface */
+  --warning: #f2c46d; /* 10:1 on --surface */
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef1f7;
+    --text: #14171f; /* 17.6:1 on --surface */
+    --muted: #4a5263; /* 7.9:1 on --surface */
+    --line: #dde1ea;
+    --control-border: #6b7385; /* 5.0:1 on --surface */
+    --accent: #3b5bdb;
+    --on-accent: #ffffff; /* 5.8:1 on --accent */
+    --focus: #b45309; /* 5.0:1 on --surface */
+    --valid: #1b5e20; /* 7.9:1 on --surface */
+    --error: #b71c1c; /* 6.6:1 on --surface */
+    --warning: #7a4a00; /* 7.5:1 on --surface */
+  }
 }
 
 * {
@@ -17,12 +43,20 @@
 
 body {
   margin: 0 auto;
-  max-width: 48rem;
+  max-width: 80rem;
   padding: 1.5rem;
-  font-family: system-ui, sans-serif;
-  color: var(--text);
-  background: #ffffff;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-size: 1rem; /* NFR-2: body text is at least 16 px */
   line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
 }
 
 h1 {
@@ -31,26 +65,63 @@ h1 {
 }
 h2 {
   font-size: 1.125rem;
-  margin: 1.5rem 0 0.5rem;
+  margin: 0 0 0.75rem;
 }
 .intro {
-  margin-top: 0;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
 }
 
-textarea {
-  display: block;
-  width: 100%;
-  font-family: ui-monospace, monospace;
-  font-size: 0.95rem;
-  padding: 0.5rem;
-  border: 2px solid var(--border);
-  border-radius: 4px;
+/* One column on a phone, input first; two columns from 62 rem (about 992 px) (FR-1, NFR-3). */
+.workspace {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 62rem) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.card {
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
 }
 
 label {
   display: block;
   font-weight: 600;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.35rem;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 16rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1rem;
+  padding: 0.6rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+}
+#output-area textarea {
+  min-height: 14rem;
+}
+
+.file-row {
+  margin-top: 0.9rem;
+}
+.file-label {
+  margin: 0 0 0.35rem;
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .actions {
@@ -58,50 +129,145 @@ label {
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
-  margin-top: 0.75rem;
+  margin-top: 1rem;
 }
 
-button {
+/* The format group keeps the indent choice next to its button (FR-3). */
+.format-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+button,
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px; /* NFR-2: buttons are at least 44 px high; all share one height (FR-11) */
+  padding: 0 1.1rem;
   font: inherit;
-  padding: 0.5rem 1rem;
-  border: 2px solid var(--text);
-  border-radius: 4px;
-  background: #ffffff;
-  color: var(--text);
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid var(--control-border);
   cursor: pointer;
+  text-decoration: none;
+}
+.button-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.button-secondary,
+.button-link {
+  background: var(--surface-2);
+  color: var(--text);
 }
 
-.file-label {
+.indent-choice {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+}
+.indent-choice legend {
+  font-weight: 600;
+  margin-right: 0.25rem;
+  float: left;
+}
+
+/* One joined control: the chosen part has an accent line underneath (FR-11). The radio is visually
+   hidden but still focusable, so the keyboard path is unchanged (FR-7). */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.segmented label {
+  position: relative;
   margin: 0;
   font-weight: 400;
 }
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.segmented span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-left: 1px solid var(--control-border);
+}
+.segmented label:first-child span {
+  border-left: 0;
+}
+.segmented input:checked + span {
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+.segmented input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
 
-/* Visible focus for every control, for keyboard users (NFR-3). */
+/* The file picker uses the same height, corners and colours as the buttons (FR-11). */
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 1rem;
+  margin-right: 0.75rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+input[type="file"] {
+  color: var(--muted);
+  max-width: 100%;
+}
+
+/* Visible focus for every control, for keyboard users, in both settings (FR-7). */
 button:focus-visible,
+.button-link:focus-visible,
 textarea:focus-visible,
-input[type="file"]:focus-visible {
+input[type="file"]:focus-visible,
+input[type="radio"]:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
 .result {
-  padding: 0.75rem 1rem;
-  border: 2px solid transparent;
-  border-radius: 4px;
   min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
 }
-
 .result.valid {
   color: var(--valid);
-  background: var(--valid-bg);
   border-color: var(--valid);
 }
 .result.error {
   color: var(--error);
-  background: var(--error-bg);
   border-color: var(--error);
 }
-
+.result.warning {
+  color: var(--warning);
+  border-color: var(--warning);
+}
 .result ul {
   margin: 0.5rem 0 0;
   padding-left: 1.25rem;
@@ -110,67 +276,32 @@ input[type="file"]:focus-visible {
   color: var(--warning);
 }
 
-.result-section {
-  margin-top: 0.5rem;
-}
-
-.indent-choice {
-  border: 0;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  align-items: center;
-}
-.indent-choice legend {
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-.indent-choice label {
-  display: inline;
-  font-weight: 400;
-  margin: 0;
-}
-
-/* The download control looks like a button and keeps the same focus marker (NFR-3). */
-.button-link {
-  display: inline-block;
-  margin-top: 0.75rem;
-  padding: 0.5rem 1rem;
-  border: 2px solid var(--text);
-  border-radius: 4px;
-  background: #ffffff;
-  color: var(--text);
-  text-decoration: underline;
-}
-.button-link:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
 #output-area {
-  margin-top: 0.75rem;
-}
-#output-area textarea {
-  background: #f5f5f5;
+  margin-top: 1rem;
 }
 .output-note {
   margin: 0.5rem 0 0;
   color: var(--warning);
 }
+#output-area .button-link {
+  margin-top: 0.75rem;
+}
 
 /* The tree view (spec 004): one flat list; each row's indent follows its depth. */
 .tree {
   list-style: none;
-  margin: 0.75rem 0 0;
+  margin: 1rem 0 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.tree:empty {
+  display: none;
 }
 .tree [role="treeitem"] {
-  padding: 0.3rem 0.6rem 0.3rem calc(0.6rem + var(--depth) * 1.25rem);
-  border-bottom: 1px solid #e0e0e0;
+  padding: 0.35rem 0.7rem 0.35rem calc(0.7rem + var(--depth) * 1.25rem);
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -185,7 +316,7 @@ input[type="file"]:focus-visible {
   font-weight: 600;
 }
 .tree .type {
-  color: #4a4a4a; /* 8.9:1 on white */
+  color: var(--muted);
   font-size: 0.9em;
 }
 .tree .repeat {
@@ -193,10 +324,7 @@ input[type="file"]:focus-visible {
 }
 .tree .show-all {
   margin-left: 0.5rem;
-  padding: 0.1rem 0.5rem;
+  min-height: 44px;
+  padding: 0.1rem 0.6rem;
   font-size: 0.9em;
-}
-.tree .show-all:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
 }

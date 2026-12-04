@@ -1,9 +1,11 @@
 // The tree view in the page (spec 004). E11 to E21 in specs/004-tree-view/evals.md.
 import { expect, test, type Page } from "@playwright/test";
 
+// Checks the text, then presses Show tree: the tree is drawn only on that press (spec 005, FR-3, FR-4).
 async function checkText(page: Page, text: string) {
   await page.getByLabel("Paste JSON").fill(text);
   await page.getByRole("button", { name: "Check JSON" }).click();
+  await page.getByRole("button", { name: "Show tree" }).click();
 }
 
 const rows = (page: Page) => page.getByRole("treeitem");
@@ -77,6 +79,7 @@ test("E16 (AC-6): a valid input of 4.6 MB shows its top level within 2 seconds",
   await page.getByLabel("Paste JSON").fill(`[${"1,".repeat(2_300_000)}1]`);
   const started = Date.now();
   await page.getByRole("button", { name: "Check JSON" }).click();
+  await page.getByRole("button", { name: "Show tree" }).click();
   await expect(rows(page).first()).toBeVisible({ timeout: 10_000 });
   const seconds = (Date.now() - started) / 1000;
   expect(seconds).toBeLessThan(2);
@@ -87,7 +90,8 @@ test("E17 (AC-7): a valid input over 5 MB shows a note and no tree", async ({ pa
   await page.goto("/");
   await page.getByLabel("Paste JSON").fill(`[${"1,".repeat(2_700_000)}1]`);
   await page.getByRole("button", { name: "Check JSON" }).click();
-  await expect(page.locator("#tree-result")).toContainText("not shown for input over 5 MB");
+  await page.getByRole("button", { name: "Show tree" }).click();
+  await expect(page.locator("#result")).toContainText("not shown for input over 5 MB");
   await expect(rows(page)).toHaveCount(0);
 });
 
@@ -131,21 +135,21 @@ test("E19 (AC-9): no network request carries the input, and nothing is stored", 
   expect(stored).toBe(0);
 });
 
-test("E20 (AC-11): clicking and typing on the tree changes neither the input nor the other results", async ({
+test("E20 (AC-11): clicking and typing on the tree changes neither the input nor the output panel's tree", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByLabel("Paste JSON").fill('{"a": 1}');
-  await page.getByRole("button", { name: "Format JSON" }).click();
-  const formatted = await page.getByLabel("Formatted JSON").inputValue();
   await page.getByRole("button", { name: "Check JSON" }).click();
+  await page.getByRole("button", { name: "Show tree" }).click();
+  const before = await rows(page).count();
 
   await rows(page).first().click();
   await rows(page).nth(1).click();
   await page.keyboard.type("xyz");
 
   await expect(page.getByLabel("Paste JSON")).toHaveValue('{"a": 1}');
-  await expect(page.getByLabel("Formatted JSON")).toHaveValue(formatted);
+  await expect(rows(page)).toHaveCount(before + 1);
 });
 
 test("E21 (FR-9): empty input shows the empty message and no tree", async ({ page }) => {

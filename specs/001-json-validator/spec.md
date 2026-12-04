@@ -92,6 +92,7 @@ Build the WebAssembly module with `wasm-pack build src/wiring --target web --out
 As RFC-0001 §9.
 
 ## Changes
+- 2026-12-04: Changed for RFC-0005 (feature 005-ui-redesign): opening a file only loads it. The check runs when the user presses Check JSON, not on open. Affected: the file-open behaviour in the Input section. Re-approval needed.
 - 2026-12-04: found while planning: the spec did not say how a byte-order mark or non-UTF-8 input behaves. User chose: skip the byte-order mark (FR-11); report non-UTF-8 input as invalid at the first bad byte (FR-12). Re-approval needed.
 - 2026-12-04: found while building: the manual test in §8 gave old commands (`web/pkg`, `npx serve web`) that do not match the built project; the test data path is now set. User chose: update §8 to the real commands. Re-approval needed.
 - 2026-12-04: found during the manual test: the sample file (1,591,625 bytes) shows as 1.5 MB, because the page uses binary units (1 MB = 1,048,576 bytes). The spec said about 1.6 MB in AC-1 and §8 step 5. User chose: keep binary units and correct the wording to 1.5 MB. Re-approval needed.

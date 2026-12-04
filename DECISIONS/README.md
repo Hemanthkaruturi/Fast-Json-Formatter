@@ -9,4 +9,5 @@ ADR (`ADR-NNNN-slug.md`). Numbers never change or get reused.
 | RFC-0002 | JSON formatter (pretty-print) | approved, implemented | Built with one change: the speed target is 2 seconds, see ADR-0001 |
 | ADR-0001 | Formatter speed target changed from 1 to 2 seconds | accepted | Departs from RFC-0002 §2 |
 | RFC-0003 | JSON minify (remove whitespace) | approved | Approved by Hemanth Karuturi. Spec is 003-minify-json |
-| RFC-0004 | JSON tree view | draft | Waiting for approval. Read-only, starts closed, 5 MB, 2 seconds |
+| RFC-0004 | JSON tree view | approved, built | Read-only, starts closed, 5 MB, 2 seconds. Spec is 004-tree-view |
+| RFC-0005 | Modern page layout and look | approved | Amends the tree view (004): the tree now needs its own button. Spec is 005-ui-redesign |

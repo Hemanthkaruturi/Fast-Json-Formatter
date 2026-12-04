@@ -1,7 +1,7 @@
 ---
 id: 004-tree-view
 spec: spec.md
-spec_version: 1fcf50e41ff08660f1cfab189c4e39b307dcd81b8dd76fcdf61172e3c549a35a
+spec_version: 765b5bb09752014287670f63ba9c50c02fb0926681edcc58ce11035094537b69
 created: 2026-12-04
 ---
 
@@ -31,7 +31,7 @@ Layout: web profile, code root `src/`. Roles follow features 001 to 003.
 - `src/pages/index.html` — role pages. Adds the Tree section below Minify: a message line and the list.
 - `src/pages/tree.js` (new) — role pages. Draws the rows and handles the keyboard and the open and close actions (FR-2, FR-3, FR-5, FR-8).
   Imported by `main.js`. It has no data fetching; it only receives rows.
-- `src/pages/main.js` — role pages. Calls `tree_json` after a valid check (FR-1, FR-9) and clears the Tree section otherwise.
+- `src/pages/main.js` — role pages. Calls `tree_json` when the user presses Show tree, and only for input the last check accepted (FR-1, FR-9; RFC-0005 §4). Clears the Tree section otherwise.
 - `src/pages/style.css` — role pages. Indentation by depth, focus marker, contrast of the new rows (NFR-2).
 - `tests/browser/tree.spec.ts` (new) — Playwright tests for AC-1 to AC-11.
 - `ARCHITECTURE.md` (§4 tree call, performance line), `README.md` (feature list, limits) — doc updates (§7).

@@ -1,7 +1,7 @@
 ---
 id: 001-json-validator
 spec: spec.md
-spec_version: 10c7443d62363416f4945345f613e9637ac7fa5d854e6200c85dc78292370be4
+spec_version: 3d83f3c2fe3eaa14c7b04c91716183a2bea3db11361a3780c3e8fb038d80f80b
 plan: plan.md
 created: 2026-12-04
 ---
@@ -95,7 +95,7 @@ created: 2026-12-04
   - **Done when:** `npx playwright test paste` passes for AC-1 (paste), AC-2, AC-3, AC-4, AC-10.
   - **Covers:** FR-1, FR-3, FR-4, FR-5, AC-10
 
-- [x] **T016** — Open a file: refuse over 100 MB before reading, show "Could not read the file" on read failure, otherwise pass the bytes on.
+- [x] **T016** — Open a file: refuse over 100 MB before reading, show "Could not read the file" on read failure, otherwise keep the bytes for Check JSON to pass on (opening does not check, per the spec's Changes entry of 2026-12-04).
   - **Files:** `src/pages/main.js`
   - **Done when:** `npx playwright test file` passes for AC-1 (open) and AC-5, and the read-failure case in spec §7.
   - **Covers:** FR-2, FR-6, AC-5

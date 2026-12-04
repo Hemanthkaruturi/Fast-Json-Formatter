@@ -40,9 +40,9 @@ test("E18 (AC-5): invalid input shows the validator's error and no output or dow
 }) => {
   await page.goto("/");
   await minifyText(page, '{"a": 1,}');
-  await expect(page.locator("#minify-result")).toContainText("Line 1, column 9");
-  await expect(page.locator("#minify-output-area")).toBeHidden();
-  await expect(page.locator("#minify-download-link")).toBeHidden();
+  await expect(page.locator("#result")).toContainText("Line 1, column 9");
+  await expect(page.locator("#output-area")).toBeHidden();
+  await expect(page.locator("#download-link")).toBeHidden();
 });
 
 test("E19 (AC-6): a result of 5 MB or less is shown in the output box", async ({ page }) => {
@@ -50,7 +50,7 @@ test("E19 (AC-6): a result of 5 MB or less is shown in the output box", async ({
   // About 1.2 MB of input; the minified output is about 0.8 MB.
   await minifyText(page, `[${"1, ".repeat(400_000)}1]`);
   await expect(outputBox(page)).toBeVisible();
-  await expect(page.locator("#minify-output-note")).toBeEmpty();
+  await expect(page.locator("#output-note")).toBeEmpty();
   await expect(outputBox(page)).not.toHaveValue("");
 });
 
@@ -60,9 +60,9 @@ test("E20 (AC-7): a result over 5 MB is not shown, but the download is offered",
   await page.goto("/");
   // About 9 MB of input; the minified output is about 6 MB.
   await minifyText(page, `[${"1, ".repeat(3_000_000)}1]`);
-  await expect(page.locator("#minify-output-note")).toContainText("too large to show");
+  await expect(page.locator("#output-note")).toContainText("too large to show");
   await expect(outputBox(page)).toHaveValue("");
-  await expect(page.locator("#minify-download-link")).toBeVisible();
+  await expect(page.locator("#download-link")).toBeVisible();
 });
 
 test("E21 (AC-8): a file named data.json downloads as data.min.json; pasted text as minified.json", async ({
@@ -75,9 +75,9 @@ test("E21 (AC-8): a file named data.json downloads as data.min.json; pasted text
     buffer: Buffer.from('{"a": 1}'),
   });
   await page.getByRole("button", { name: "Minify JSON" }).click();
-  await expect(page.locator("#minify-download-link")).toHaveAttribute("download", "data.min.json");
+  await expect(page.locator("#download-link")).toHaveAttribute("download", "data.min.json");
   await minifyText(page, "[1]");
-  await expect(page.locator("#minify-download-link")).toHaveAttribute("download", "minified.json");
+  await expect(page.locator("#download-link")).toHaveAttribute("download", "minified.json");
 });
 
 test("E22 (AC-9): a file one byte over 100 MB is refused and not minified", async ({ page }) => {
@@ -91,10 +91,8 @@ test("E22 (AC-9): a file one byte over 100 MB is refused and not minified", asyn
     await page.goto("/");
     await page.locator("#file-input").setInputFiles(big);
     await page.getByRole("button", { name: "Minify JSON" }).click();
-    await expect(page.locator("#minify-result")).toContainText(
-      "File is over 100 MB. It was not read.",
-    );
-    await expect(page.locator("#minify-output-area")).toBeHidden();
+    await expect(page.locator("#result")).toContainText("File is over 100 MB. It was not read.");
+    await expect(page.locator("#output-area")).toBeHidden();
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

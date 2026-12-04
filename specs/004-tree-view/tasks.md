@@ -1,7 +1,7 @@
 ---
 id: 004-tree-view
 spec: spec.md
-spec_version: 1fcf50e41ff08660f1cfab189c4e39b307dcd81b8dd76fcdf61172e3c549a35a
+spec_version: 765b5bb09752014287670f63ba9c50c02fb0926681edcc58ce11035094537b69
 plan: plan.md
 created: 2026-12-04
 ---

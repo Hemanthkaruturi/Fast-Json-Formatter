@@ -1,7 +1,7 @@
 ---
 id: 001-json-validator
 spec: spec.md
-spec_version: 10c7443d62363416f4945345f613e9637ac7fa5d854e6200c85dc78292370be4
+spec_version: 3d83f3c2fe3eaa14c7b04c91716183a2bea3db11361a3780c3e8fb038d80f80b
 status: not-run
 created: 2026-12-04
 ---
@@ -15,7 +15,7 @@ cites the step of the spec's Manual test ("spec §8 step 3") instead of repeatin
 
 | ID | Scenario | Input | Expected | Covers | How checked |
 | --- | --- | --- | --- | --- | --- |
-| E1 | Sample file opens and is valid | `tests/data/sample-10000-records.json` opened as a file | Valid; size about 1.5 MB; 10000 top-level items | AC-1 | `npx playwright test file` |
+| E1 | Sample file opens and is valid | `tests/data/sample-10000-records.json` opened as a file, then Check JSON pressed | Valid; size about 1.5 MB; 10000 top-level items | AC-1 | `npx playwright test file` |
 | E2 | Missing comma after a trailing comma in an object | `{"a": 1,}` pasted | Error at line 1, column 9 | AC-2 | `cargo test grammar`; spec §8 step 1 |
 | E3 | Array of three numbers | `[1, 2, 3]` pasted | Valid; 3 top-level items | AC-3 | `cargo test count`; `npx playwright test paste` |
 | E4 | Empty input area | nothing pasted | Error "Empty input" | AC-4 | `cargo test empty`; `npx playwright test paste` |

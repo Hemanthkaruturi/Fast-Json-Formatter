@@ -9,6 +9,7 @@ const sample = path.resolve("tests/data/sample-10000-records.json");
 test("AC-1: the 10,000-record sample opens as Valid with 10,000 items", async ({ page }) => {
   await page.goto("/");
   await page.locator("#file-input").setInputFiles(sample);
+  await page.getByRole("button", { name: "Check JSON" }).click();
   await expect(page.locator("#result")).toContainText("Valid");
   await expect(page.locator("#result")).toContainText("Top-level items: 10000");
   await expect(page.locator("#result")).toContainText("MB");
@@ -24,6 +25,7 @@ test("AC-5: a file one byte over 100 MB is refused and not read", async ({ page 
     closeSync(fd);
     await page.goto("/");
     await page.locator("#file-input").setInputFiles(big);
+    await page.getByRole("button", { name: "Check JSON" }).click();
     await expect(page.locator("#result")).toContainText("File is over 100 MB. It was not read.");
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -49,9 +51,11 @@ test("spec §7: a file that cannot be read shows a message and can be replaced",
     mimeType: "application/json",
     buffer: Buffer.from("[1]"),
   });
+  await page.getByRole("button", { name: "Check JSON" }).click();
   await expect(page.locator("#result")).toContainText(
     "Could not read the file. Pick another file.",
   );
   await page.locator("#file-input").setInputFiles(sample);
+  await page.getByRole("button", { name: "Check JSON" }).click();
   await expect(page.locator("#result")).toContainText("Valid");
 });
