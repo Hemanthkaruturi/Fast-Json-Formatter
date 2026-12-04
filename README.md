@@ -15,7 +15,8 @@ Your JSON never leaves your device. The check runs in your browser, using WebAss
 - **Minify:** removes every space, tab and line break outside strings. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
 - **Tree:** shows valid JSON up to 5 MB as a read-only tree. Each object and list opens and closes. Closed rows show their key, type and count. Arrow keys and Enter work the tree. Repeated keys are marked.
 - **Layout:** the input sits beside the result on a wide screen, and above it on a phone. Every result appears in one result panel, and a new action replaces the old result.
-- **Light and dark:** the page follows your computer's setting. It is dark by default.
+- **Light and dark:** the page follows your computer's setting until you choose Light or Dark on the page. It is dark by default.
+- **Look:** frosted-glass panels over a slow violet and teal glow, with gentle floating and fades. If your computer asks for less motion, the glow and floating stop.
 - **Keyboard and contrast:** every control works with the keyboard, and the text meets WCAG AA contrast.
 
 ## Use it
@@ -100,6 +101,8 @@ This project uses GroundWork specs (a spec-first process). The product and desig
 - `specs/004-tree-view/` — the spec, plan, tasks and test cases for the tree view
 - `DECISIONS/RFC-0005-ui-redesign.md` — decision for the new layout and look
 - `specs/005-ui-redesign/` — the spec, plan, tasks and test cases for the new layout and look
+- `DECISIONS/RFC-0006-aurora-glass-redesign.md` — decision for the aurora glass look and motion
+- `specs/006-aurora-glass/` — the spec, plan, tasks and test cases for the aurora glass look
 
 ## Limits (version 1)
 

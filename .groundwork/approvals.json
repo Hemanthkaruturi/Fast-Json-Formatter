@@ -90,13 +90,33 @@
     "changes": 0
   },
   "specs/005-ui-redesign/spec.md": {
-    "hash": "c406caefa35fab57c1f3fb0766a880310072d1996a372a6dbee8752684b5810e",
+    "hash": "273ca783027d3a1143f7f1e1295e73a53932f75b9c2b57cbed1276ff177133ef",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T07:16:56+0000"
+        "at": "2026-12-04T08:57:45+0000"
       }
     ],
-    "changes": 5
+    "changes": 6
+  },
+  "DECISIONS/RFC-0006-aurora-glass-redesign.md": {
+    "hash": "c1c8872abee25030f19d9734c301f600a356d4b97485252f5142518fae91f2ce",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T08:41:04+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "specs/006-aurora-glass/spec.md": {
+    "hash": "aa14ffafc48272bc3c9f0fe9406e0d660e427286a868b994c6a35125fa3ee20f",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T08:42:16+0000"
+      }
+    ],
+    "changes": 0
   }
 }

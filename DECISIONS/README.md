@@ -11,3 +11,4 @@ ADR (`ADR-NNNN-slug.md`). Numbers never change or get reused.
 | RFC-0003 | JSON minify (remove whitespace) | approved | Approved by Hemanth Karuturi. Spec is 003-minify-json |
 | RFC-0004 | JSON tree view | approved, built | Read-only, starts closed, 5 MB, 2 seconds. Spec is 004-tree-view |
 | RFC-0005 | Modern page layout and look | approved | Amends the tree view (004): the tree now needs its own button. Spec is 005-ui-redesign |
+| RFC-0006 | Aurora glass look with calm motion | draft | Replaces the look from RFC-0005; layout, wording and behaviour unchanged |

@@ -1,24 +1,24 @@
 {
   "AGENTS.md": {
-    "at": "2026-12-04T06:04:17+0000",
+    "at": "2026-12-04T08:57:26+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796364257,
+    "epoch": 1796374646,
     "hash": "75fb49f4ed33d38d",
     "snapshot": {
       "signals": {
         ".github/workflows/pages.yml": "1f61d612f77d9ff6",
         "Cargo.toml": "85c4da6c17ff26f1",
-        "package.json": "5c7b31ca3831d197",
+        "package.json": "119b1eb8e97863a8",
         "src/pages/pkg/package.json": "0bd5118525981d8e",
         "src/wiring/Cargo.toml": "08bc4bd1b09e7cd6"
       }
     }
   },
   "ARCHITECTURE.md": {
-    "at": "2026-12-04T07:13:40+0000",
+    "at": "2026-12-04T08:57:18+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796368420,
-    "hash": "caaefa038c0e723a",
+    "epoch": 1796374638,
+    "hash": "2e1a83f3e1096fcc",
     "snapshot": {
       "layout": {
         "mode": "\"standard\"",
@@ -30,12 +30,13 @@
         "RFC-0002-format-json",
         "RFC-0003-minify-json",
         "RFC-0004-tree-view",
-        "RFC-0005-ui-redesign"
+        "RFC-0005-ui-redesign",
+        "RFC-0006-aurora-glass-redesign"
       ],
       "signals": {
         ".github/workflows/pages.yml": "1f61d612f77d9ff6",
         "Cargo.toml": "85c4da6c17ff26f1",
-        "package.json": "5c7b31ca3831d197",
+        "package.json": "119b1eb8e97863a8",
         "src/pages/pkg/package.json": "0bd5118525981d8e",
         "src/wiring/Cargo.toml": "08bc4bd1b09e7cd6"
       },

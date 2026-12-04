@@ -18,3 +18,7 @@
 {"ts": "2026-12-04T06:42:12+0000", "event": "support", "ref": "004-tree-view", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
 {"ts": "2026-12-04T06:47:44+0000", "event": "created", "ref": "RFC-0005-ui-redesign", "by": "karuturihemanth@gmail.com"}
 {"ts": "2026-12-04T06:48:48+0000", "event": "created", "ref": "005-ui-redesign", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T08:38:32+0000", "event": "created", "ref": "RFC-0006-aurora-glass-redesign", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T08:40:54+0000", "event": "requested", "ref": "RFC-0006-aurora-glass-redesign", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T08:41:13+0000", "event": "created", "ref": "006-aurora-glass", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T08:57:34+0000", "event": "implemented", "ref": "006-aurora-glass", "by": "karuturihemanth@gmail.com", "via": "claude-code"}

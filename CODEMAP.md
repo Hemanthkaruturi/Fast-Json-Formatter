@@ -7,14 +7,15 @@ Read this before searching the code: it says where each kind of code lives.
 
 **Layout:** standard (web profile, root src)
 New code goes in its role folder; `groundwork.py layout` shows the rules.
-**Languages:** JavaScript/TypeScript (15 files)
+**Languages:** JavaScript/TypeScript (20 files)
 
 ## Folders
 
 | Folder | Role | Code files | Holds |
 | --- | --- | --- | --- |
 | `.` | no role | 1 | Repo root: `Cargo.toml` (Rust crate and workspace settings), `package.json` (JavaScript tools). Foundation documents and specs. |
-| `src/pages` | pages | 1 | The page: `index.html`, `style.css`, `main.js`. Thin: calls the wasm module and shows the answer. |
+| `src/pages` | pages | 2 | The page: `index.html`, `theme.css` (colours), `style.css` (layout, glass), `motion.css` (animation), `main.js`, `tree.js`. Thin: calls the wasm module and shows the answer. |
+| `src/pages/fonts` | pages | 1 | The bundled Inter font (`InterVariable-latin.woff2`) and its licence `OFL.txt`. Copied from `@fontsource-variable/inter`. |
 | `src/pages/pkg` | pages | 3 | Build output of wasm-pack (wasm glue and `.wasm`). Generated, git-ignored. Do not edit. |
 
 ## Outside systems (where they are called)
@@ -35,7 +36,7 @@ None found.
 
 ## Tests
 
-- `tests/browser` (9 files)
+- `tests/browser` (13 files)
 - `tests/perf` (1 files)
 
 ## Notes

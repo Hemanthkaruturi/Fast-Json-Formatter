@@ -1,7 +1,7 @@
 ---
 id: 005-ui-redesign
 spec: spec.md
-spec_version: c406caefa35fab57c1f3fb0766a880310072d1996a372a6dbee8752684b5810e
+spec_version: 273ca783027d3a1143f7f1e1295e73a53932f75b9c2b57cbed1276ff177133ef
 created: 2026-12-04
 ---
 
@@ -19,7 +19,8 @@ WebAssembly functions (`validate`, `format_json`, `minify_json`, `tree_json`) st
   `@media (prefers-color-scheme: light)` block replaces them with the light set. If the computer reports
   nothing, the dark set applies (spec §7). One accent colour is used for the action buttons: `#7c9cff` on
   dark, `#3b5bdb` on light. The focus ring is `#ffd166` on dark and `#b45309` on light. Text uses a system
-  font stack (FR-8). Body text is 16 px or more (NFR-2).
+  font stack (FR-8). Body text is 16 px or more (NFR-2). Since spec 006, colours, font and button look
+  follow spec 006's plan (the Inter font served from the site; aurora colours).
 - **Layout (FR-1, NFR-3):** a two-column grid, input left and output right, from 62 rem wide (about 992 px,
   so 1280 px is side by side). Below that the columns stack, input first. The content is capped at 80 rem,
   so a 1920 px window shows centred columns rather than stretched ones.
@@ -48,7 +49,8 @@ All files are in the `pages` role folder (`src/pages`). No `core`, `wiring` or `
   Result, Format, Minify and Tree sections are removed; their parts move into the one output panel.
 - `src/pages/style.css` — role pages. Replaced: custom properties with the dark default and the light media
   block, the grid, the button and focus styles, the output panel, and the existing tree rules kept. Only
-  system fonts are named (FR-8). No `@import` or `url()` to anything outside the site.
+  system fonts are named (FR-8). No `@import` or `url()` to anything outside the site. Spec 006 later split
+  this file into `theme.css`, `style.css` and `motion.css`.
 - `src/pages/main.js` — role pages. Changes: one `show`/`showOutput` target (the output panel) instead of
   four; the file picker no longer checks; Show tree is a new click handler (FR-3, FR-4) that calls
   `validate` and then `tree_json`; the existing `showOutput`, `runOnInput`, `downloadName` and size formatting are reused.

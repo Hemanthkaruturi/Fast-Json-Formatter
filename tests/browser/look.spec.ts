@@ -6,8 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
 type Scheme = "dark" | "light";
 
 const SCHEME_BACKGROUND: Record<Scheme, string> = {
-  dark: "rgb(15, 17, 21)",
-  light: "rgb(246, 247, 251)",
+  dark: "rgb(11, 10, 20)", // spec 006 FR-1
+  light: "rgb(245, 244, 251)",
 };
 
 /** Parses a computed "rgb(r, g, b)" or "rgba(r, g, b, a)" colour. */
@@ -46,13 +46,22 @@ async function colours(page: Page, selector: string) {
     .first()
     .evaluate((el) => {
       const style = getComputedStyle(el);
-      let background = style.backgroundColor;
-      // Walk up until a background that is not transparent, which is what the text sits on.
+      // Collect backgrounds up the tree until an opaque one, then blend the see-through layers on
+      // top of it (spec 006 glass), which is what the text sits on.
+      const layers: number[][] = [];
       let node: Element | null = el;
-      while (background === "rgba(0, 0, 0, 0)" && node?.parentElement) {
+      while (node) {
+        const parts = (getComputedStyle(node).backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+        const alpha = parts.length > 3 ? parts[3] : 1;
+        if (alpha > 0) layers.push([parts[0], parts[1], parts[2], alpha]);
+        if (alpha === 1) break;
         node = node.parentElement;
-        background = getComputedStyle(node).backgroundColor;
       }
+      let blended = [255, 255, 255];
+      for (const [r, g, b, a] of layers.reverse()) {
+        blended = [r, g, b].map((c, i) => c * a + blended[i] * (1 - a));
+      }
+      const background = `rgb(${blended.map(Math.round).join(", ")})`;
       return {
         text: style.color,
         background,
@@ -212,11 +221,18 @@ test("E12 (AC-10, NFR-1): text, buttons and focus meet the contrast rule in both
     expect(contrast(textarea.text, textarea.background), `${scheme} input`).toBeGreaterThanOrEqual(
       4.5,
     );
+    // Check JSON is a gradient (spec 006 FR-3): its text must meet the rule on both end colours.
     const primary = await colours(page, "#check-button");
-    expect(
-      contrast(primary.text, primary.background),
-      `${scheme} primary button`,
-    ).toBeGreaterThanOrEqual(4.5);
+    for (const stop of ["--accent", "--accent-2"]) {
+      const hex = await page.evaluate(
+        (name) => getComputedStyle(document.documentElement).getPropertyValue(name),
+        stop,
+      );
+      expect(
+        contrast(primary.text, rgbOf(hex)),
+        `${scheme} primary button on ${stop}`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
     const secondary = await colours(page, "#minify-button");
     expect(
       contrast(secondary.text, secondary.background),
@@ -282,29 +298,24 @@ test("E17 (FR-3): the indent choice sits with Format JSON and sets its indent", 
   expect(Math.abs(format.y - indent.y)).toBeLessThan(60);
 });
 
-test("E22 (FR-11): buttons share one height, only Check JSON is solid, and the indent choice is joined", async ({
+// Spec 006 FR-3 replaces spec 005 FR-11: one pill family, and only Check JSON has the gradient.
+test("E22 (spec 006 FR-3): buttons share one height, only Check JSON has the gradient, and the indent choice is joined", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const names = ["Check JSON", "Format JSON", "Minify JSON", "Show tree"];
   const heights = [];
+  const gradient = [];
   for (const name of names) {
-    const box = await page.getByRole("button", { name }).boundingBox();
+    const button = page.getByRole("button", { name });
+    const box = await button.boundingBox();
     heights.push(box?.height ?? 0);
+    const image = await button.evaluate((el) => getComputedStyle(el).backgroundImage);
+    if (image.includes("linear-gradient")) gradient.push(name);
   }
   expect(new Set(heights).size).toBe(1);
-  const solid = [];
-  for (const name of names) {
-    const bg = await page
-      .getByRole("button", { name })
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-    const accent = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue("--accent"),
-    );
-    if (bg === rgbOf(accent)) solid.push(name);
-  }
-  expect(solid).toEqual(["Check JSON"]);
+  expect(gradient).toEqual(["Check JSON"]);
   const segmented = await boxOf(page, ".indent-choice .segmented");
   const format = await boxOf(page, "#format-button");
   expect(Math.abs(segmented.y - format.y)).toBeLessThan(60);
@@ -335,8 +346,8 @@ test("E23 (AC-12, FR-12): the switch overrides the computer's setting", async ({
   const page = await context.newPage();
   await page.goto("/");
   await page.getByRole("button", { name: "Light" }).click();
-  const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(background).toBe(SCHEME_BACKGROUND.light);
+  // The colours fade over 250 ms (spec 006 FR-5), so the check waits for the end colour.
+  await expect(page.locator("body")).toHaveCSS("background-color", SCHEME_BACKGROUND.light);
   await expect(page.getByRole("button", { name: "Light" })).toHaveAttribute("aria-pressed", "true");
   await context.close();
 });
@@ -352,8 +363,7 @@ test("E24 (AC-12, FR-9, FR-12): the choice survives a reload, and only the choic
   await page.goto("/");
   await page.getByRole("button", { name: "Light" }).click();
   await page.reload();
-  const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(background).toBe(SCHEME_BACKGROUND.light);
+  await expect(page.locator("body")).toHaveCSS("background-color", SCHEME_BACKGROUND.light);
 
   const typed = '{"secret": "e24-marker"}';
   await page.getByLabel("Paste JSON").fill(typed);

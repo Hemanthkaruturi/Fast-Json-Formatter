@@ -1,0 +1,107 @@
+/* Motion for the aurora glass look (spec 006 FR-5 to FR-7). Only transform and opacity move, so the
+   browser does not repaint the page each frame (NFR-3). Keyframes move from an offset back to the
+   resting place, so without animation every element simply rests (spec §7). */
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.08);
+  }
+}
+
+@keyframes float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The glow drifts; one full cycle (there and back) is 48 s and 60 s. */
+body::before {
+  animation: aurora-drift 24s ease-in-out infinite alternate;
+}
+body::after {
+  animation: aurora-drift 30s ease-in-out -12s infinite alternate-reverse;
+}
+
+/* The two panels float out of step: cycles of 8 s and 9 s. */
+.card {
+  animation: float 4s ease-in-out infinite alternate;
+}
+#output-panel {
+  animation-duration: 4.5s;
+  animation-delay: -2s;
+}
+
+/* The theme change fades colours (FR-5: within 300 ms). */
+body,
+.card,
+textarea,
+.tree,
+.segmented {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease;
+}
+
+/* Hover lifts a control by 2 px and press settles it (FR-5: within 200 ms). */
+button,
+.button-link,
+input[type="file"]::file-selector-button {
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    color 250ms ease,
+    border-color 250ms ease,
+    filter 180ms ease,
+    box-shadow 180ms ease;
+}
+button:hover,
+.button-link:hover,
+input[type="file"]::file-selector-button:hover {
+  transform: translateY(-2px);
+}
+button:active,
+.button-link:active,
+input[type="file"]::file-selector-button:active {
+  transform: translateY(0);
+}
+.segmented button:hover {
+  transform: none; /* parts of a joined control stay in line */
+}
+
+/* A new result fades in; main.js replays it for every result (FR-5). */
+.result:not(:empty),
+#output-area {
+  animation: appear 260ms ease-out;
+}
+
+/* Only the first 50 tree rows animate in (FR-7). */
+.tree [role="treeitem"]:nth-child(-n + 50) {
+  animation: appear 260ms ease-out backwards;
+}
+
+/* Less motion asked for: the glow and the panels stand still; fades and hover stay (FR-6). */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after,
+  .card {
+    animation: none;
+  }
+}

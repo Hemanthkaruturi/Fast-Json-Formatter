@@ -4,7 +4,9 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: ".",
   testMatch: /.*\.spec\.ts/,
-  use: { baseURL: "http://localhost:4173" },
+  // Floating panels never hold still, and Playwright clicks only still elements. Tests therefore run
+  // with reduced motion; aurora.spec.ts turns motion back on to test it (spec 006 FR-5, FR-6).
+  use: { baseURL: "http://localhost:4173", reducedMotion: "reduce" },
   webServer: {
     command: "node serve.mjs",
     url: "http://localhost:4173",

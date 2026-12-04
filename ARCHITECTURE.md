@@ -24,7 +24,7 @@ Browser
 | --- | --- | --- | --- |
 | Rust core (`src/core/`) | Parse, validate, format, minify JSON | Rust | Hemanth Karuturi |
 | WebAssembly wrapper (`src/wiring/`) | Expose the core to JavaScript | Rust + wasm-bindgen | Hemanth Karuturi |
-| Web page (`src/pages/`) | Input, one result panel, file loading, tree view, colours that follow the computer | HTML, CSS, JavaScript | Hemanth Karuturi |
+| Web page (`src/pages/`) | Input, one result panel, file loading, tree view, aurora glass look and motion, light/dark | HTML, CSS, JavaScript | Hemanth Karuturi |
 
 One repository: `jsonformatter`.
 
@@ -51,13 +51,22 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
   that the two stack, input first. The content is capped at 80 rem.
 - One result panel: every action clears it and writes its own result there. It holds the validator's message, the formatted
   or minified text with its download, or the tree.
-- Buttons: Check JSON is the one solid button. Format JSON has the indent choice next to it, as one joined control. Minify
-  JSON and Show tree are soft buttons. All buttons share one height (44 px).
-- Colours: CSS custom properties hold the colours. The default set is dark. A `prefers-color-scheme: light` block replaces
-  them when the computer reports light. No user switch.
+- Look (spec 006): a dark or pale base with a violet and teal glow drawn by `body::before` and `body::after`, and
+  frosted-glass panels (`backdrop-filter`, solid colour where blur is not supported).
+- Buttons: all are pills of one height (44 px). Check JSON alone has the violet-to-teal gradient. The indent choice and the
+  light/dark switch are joined pill controls.
+- Styles are split in three files: `theme.css` (colour tokens), `style.css` (layout, glass, controls), `motion.css`
+  (keyframes and transitions). Colours: CSS custom properties; the default set is dark; a `prefers-color-scheme: light`
+  block replaces them when the computer reports light, and the user's switch choice overrides both.
+- Motion: CSS only, moving `transform` and `opacity`. The glow drifts and the panels float; under
+  `prefers-reduced-motion: reduce` both stop, fades and hover stay. Only the first 50 tree rows animate. `main.js` replays
+  the result fade on each new result. Browser tests run with reduced motion by default, since Playwright clicks only
+  still elements; `aurora.spec.ts` turns motion on to test it.
 - Show tree: the page validates the input again, then calls `tree_json` only for valid input of up to 5 MB. Other results
   go to the result panel as the validator's message.
-- No outside fonts, icons, styles or scripts. The system font stack is used.
+- No outside fonts, icons, styles or scripts. The Inter font (Latin, variable weight, about 48 KB) is served from
+  `src/pages/fonts/` with its licence `OFL.txt`; it was copied from the dev dependency `@fontsource-variable/inter`. The
+  system font is the fallback.
 
 ## Tech stack and tools
 - Rust (stable toolchain) for the core.
@@ -105,6 +114,7 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
 - Serve the page locally: `node tests/browser/serve.mjs`, then open http://localhost:4173
 - Browser tests: `npx playwright test -c tests/browser/playwright.config.ts` (starts the server itself)
 - Layout and look tests, with screenshots for review at 390, 1280 and 1920 px into `test-results/look/`: `npx playwright test look`
+- Aurora look and motion tests, with screenshots into `test-results/aurora/`: `npx playwright test aurora`
 - Speed and memory check (run by hand): `cargo test --release --test perf -- --ignored --nocapture`
 - Browser speed check (run by hand, with the page served): `node tests/perf/browser_format.mjs [format|minify]`
 

@@ -75,6 +75,7 @@ function show(answer, box) {
       }
       box.append(list);
     }
+    replayAppear(box);
     return;
   }
 
@@ -87,6 +88,16 @@ function show(answer, box) {
     line.textContent = "File is over 100 MB. It was not read.";
   }
   box.append(line);
+  replayAppear(box);
+}
+
+/** Restarts the fade-in on each element, so every new result appears, even with an unchanged class (spec 006 FR-5). */
+function replayAppear(...elements) {
+  for (const element of elements) {
+    element.style.animation = "none";
+    void element.offsetWidth; // reading the layout makes the browser drop the old animation
+    element.style.animation = "";
+  }
 }
 
 function showMessage(box, text, kind = "error") {
@@ -95,6 +106,7 @@ function showMessage(box, text, kind = "error") {
   const line = document.createElement("div");
   line.textContent = text;
   box.append(line);
+  replayAppear(box);
 }
 
 /** Empties the output panel: the message, the text box, the download and the tree. */
@@ -135,6 +147,7 @@ function showOutput(bytes, fileName, output) {
       "The result is too large to show here (over 5 MB). Download it instead.";
   }
   showMessage(result, `${output.word}. Size: ${formatSize(bytes.byteLength)}.`, "valid");
+  replayAppear(outputArea);
 }
 
 /** Reads the input the user is working on: the opened file if there is one, else the text. */
