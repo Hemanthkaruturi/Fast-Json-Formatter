@@ -1,7 +1,7 @@
 ---
 id: 005-ui-redesign
 spec: spec.md
-spec_version: 832f8d5a4cc22af83bc955eb7bbe0bc4403fc0940ef6573163e1831b20c426f2
+spec_version: c406caefa35fab57c1f3fb0766a880310072d1996a372a6dbee8752684b5810e
 created: 2026-12-04
 ---
 
@@ -36,6 +36,7 @@ WebAssembly functions (`validate`, `format_json`, `minify_json`, `tree_json`) st
   validator's message, or the "not shown for input over 5 MB" note, goes into the output panel. Re-validating
   on press, rather than trusting the last check, means a tree never draws for input that changed after its
   check. The cost is one extra validation (about 60 ms for 5 MB, measured in spec 004).
+- **Light/dark switch (FR-12, FR-5):** a two-state control labelled Light and Dark, near the top of the page. It sets a class on the root element, `light` or `dark`. The CSS checks that class first, so a choice overrides `prefers-color-scheme`. No class means the computer's setting applies. The choice is saved in `localStorage` under one key, holding only `light` or `dark`. The input is never saved (FR-9). If storage is unavailable (private mode, blocked), the switch still works for the session and nothing is shown to the user.
 - **Wording (FR-6):** the existing message strings are reused as they are. The only new text is the button
   label Show tree and the tree note, which already exists in spec 004.
 

@@ -35,8 +35,9 @@ Members of the public who paste or open JSON on a phone, a laptop or a wide scre
 - **FR-2**: The page MUST have one output panel. It MUST show the result of the most recent action and replace the previous result.
 - **FR-3**: Check JSON, Format JSON, Minify JSON and Show tree MUST each be a button. Each MUST run only when pressed. The format indent MUST be chosen next to its button.
 - **FR-4**: Show tree MUST draw the tree only for valid input the user has just checked. For invalid, empty or over-limit input it MUST show the same message as the validator in the output panel (spec 004, FR-9).
-- **FR-5**: The page MUST follow the computer's light or dark setting. Both settings MUST use the same layout and the same controls.
-- **FR-6**: Button names and messages MUST keep the same wording as today. The only new name is the Show tree button. The wording is: buttons Check JSON, Format JSON, Minify JSON and Show tree; output panel labels Formatted JSON and Minified JSON (unchanged); messages as in specs 001 to 004, unchanged.
+- **FR-5**: The page MUST follow the computer's light or dark setting until the user chooses one with the switch in FR-12. Both settings MUST use the same layout and the same controls.
+- **FR-12**: The page MUST have a switch that sets light or dark. A choice MUST override the computer's setting. The choice MUST be remembered in this browser after a reload. Only the choice is stored; the input never is (FR-9). The switch MUST be reachable and labelled, and MUST meet FR-7 and NFR-1.
+- **FR-6**: Button names and messages MUST keep the same wording as today. The new names are the Show tree button and the two switch labels Light and Dark (FR-12). The wording is: buttons Check JSON, Format JSON, Minify JSON and Show tree; output panel labels Formatted JSON and Minified JSON (unchanged); messages as in specs 001 to 004, unchanged.
 - **FR-7**: Every control MUST be reachable with the keyboard and MUST show a visible focus marker in both settings.
 - **FR-8**: The page MUST NOT load fonts, icons, scripts or styles from outside the site. It MUST use the system font.
 - **FR-9**: The page MUST NOT send the input over the network, store it or log it (unchanged from specs 001 to 004).
@@ -51,6 +52,7 @@ Members of the public who paste or open JSON on a phone, a laptop or a wide scre
 ## 6. Acceptance criteria
 - **AC-1**: Given a 1280-pixel-wide window, when the page is shown, then the input and the output panel are side by side. (covers FR-1, NFR-3)
 - **AC-2**: Given a 390-pixel-wide window, when the page is shown, then the output panel is below the input and nothing scrolls sideways. (covers FR-1, NFR-3)
+- **AC-12**: Given the computer is set to dark, when the user chooses light with the switch and then reloads the page, then the page is light. Given the user never chose, the page follows the computer. (covers FR-12, FR-5)
 - **AC-3**: Given valid JSON pasted, when the user presses Format JSON and then Minify JSON, then the output panel first shows the formatted text and then only the minified text. (covers FR-2)
 - **AC-4**: Given valid JSON pasted and checked, when the page is shown, then no tree appears until the user presses Show tree. (covers FR-3, FR-4)
 - **AC-5**: Given invalid JSON pasted, when the user presses Show tree, then the output panel shows the validator's error and no tree. (covers FR-4)
@@ -82,3 +84,5 @@ As RFC-0005 §9.
 - 2026-12-04: Opening a file no longer checks it at once. The user presses Check JSON, as for pasted text. Found while planning: FR-3 says each action runs only when pressed, but spec 001 checked a file on open. The user chose to wait for Check JSON. Changed FR-10 to name this change, and added 001-json-validator to the amends list, because spec 001 is amended to match (its Changes section has the same dated line).
 - 2026-12-04: Approval was refused three times, because the engine cannot compare the spec with its approved version (the approved text was never committed). The user ran a 60-minute code-edit bypass (logged in .groundwork/bypass.log) to start the build. The bypass does not approve this spec. Approval is still needed.
 - 2026-12-04: Found after the first build: the buttons and the file picker looked unfinished. The user sent a reference design and chose: Check JSON as the one solid button, rounded corners, and a joined indent control. Added FR-11. Changes to the look only; no behaviour changes.
+- 2026-12-04: The user asked for a light/dark switch on the page. RFC-0005 §9 had ruled this out, so the RFC is amended first (§3 rows 14 to 16, §4, §7, §9). The user chose: the switch overrides the computer's setting; the choice is remembered in this browser; the default follows the computer. Added FR-12 and AC-12, and changed FR-5 to say the switch can override it. Behaviour change: yes. Approval of RFC-0005 and this spec is needed again.
+- 2026-12-04: The light/dark switch needs labels. The user chose: the switch reads Light and Dark. FR-6 now lists those two names as new, with Show tree. Wording change only; re-approval needed.

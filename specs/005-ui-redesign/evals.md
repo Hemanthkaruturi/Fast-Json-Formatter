@@ -1,7 +1,7 @@
 ---
 id: 005-ui-redesign
 spec: spec.md
-spec_version: 832f8d5a4cc22af83bc955eb7bbe0bc4403fc0940ef6573163e1831b20c426f2
+spec_version: c406caefa35fab57c1f3fb0766a880310072d1996a372a6dbee8752684b5810e
 status: not-run
 created: 2026-12-04
 ---
@@ -36,6 +36,8 @@ cites the step of the spec's Manual test ("spec §8 step 3") instead of repeatin
 | E19 | Guardrail: no third-party script or font | the page loaded with the network log open | every request is to the page's own origin; no font request | guardrail: no third-party scripts | `npx playwright test privacy` |
 | E20 | Screenshots reviewed by a person | screenshots at 390, 1280 and 1920 px, light and dark | each screenshot passes the checklist in plan §8 | AC-2, AC-6, FR-5 | by hand: spec §8 step 7 |
 | E22 | Buttons look like one family | the page at 1280 px | all four buttons share one height and corner radius; only Check JSON has a solid background; the indent choice is one joined control beside Format JSON; the file picker uses the page's button style | FR-11 | `npx playwright test look` |
+| E23 | Switch overrides the computer | computer set to dark; the user chooses light | the page is light at once | AC-12, FR-12 | `npx playwright test look` |
+| E24 | Choice survives a reload, and nothing else is saved | choose light, reload; then type JSON and check it | the page stays light after reload; local storage holds only the choice, never the input text | AC-12, FR-9, FR-12 | `npx playwright test look` and `npx playwright test privacy` |
 | E21 | Manual test | the steps of spec §8, steps 1 to 6 | each step gives the stated result | all FR | by hand: spec §8 |
 
 ## Scenario catalogue (things real users will do that nobody wrote down)

@@ -233,3 +233,48 @@ minifyButton.addEventListener("click", () =>
   onConvert((bytes) => minify_json(bytes), MINIFY_OUTPUT),
 );
 treeButton.addEventListener("click", onShowTree);
+
+// The light/dark switch (FR-12). The choice overrides the computer's setting and is saved in this
+// browser only: the value is "light" or "dark", never the input (FR-9).
+const THEME_KEY = "theme";
+const themeButtons = {
+  light: document.getElementById("theme-light"),
+  dark: document.getElementById("theme-dark"),
+};
+
+function applyTheme(choice) {
+  const root = document.documentElement;
+  root.classList.remove("theme-light", "theme-dark");
+  if (choice) root.classList.add(`theme-${choice}`);
+  for (const [name, button] of Object.entries(themeButtons)) {
+    button.setAttribute("aria-pressed", String(name === choice));
+  }
+}
+
+function savedTheme() {
+  try {
+    const value = localStorage.getItem(THEME_KEY);
+    return value === "light" || value === "dark" ? value : null;
+  } catch (error) {
+    // Storage can be blocked. The page still works; the choice lasts for this visit only.
+    console.warn("The colour choice cannot be read:", error.name);
+    return null;
+  }
+}
+
+function saveTheme(choice) {
+  try {
+    localStorage.setItem(THEME_KEY, choice);
+  } catch (error) {
+    console.warn("The colour choice cannot be saved:", error.name);
+  }
+}
+
+for (const [choice, button] of Object.entries(themeButtons)) {
+  button.addEventListener("click", () => {
+    applyTheme(choice);
+    saveTheme(choice);
+  });
+}
+
+applyTheme(savedTheme());

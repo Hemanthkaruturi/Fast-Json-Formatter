@@ -1,7 +1,7 @@
 ---
 id: 005-ui-redesign
 spec: spec.md
-spec_version: 832f8d5a4cc22af83bc955eb7bbe0bc4403fc0940ef6573163e1831b20c426f2
+spec_version: c406caefa35fab57c1f3fb0766a880310072d1996a372a6dbee8752684b5810e
 plan: plan.md
 created: 2026-12-04
 ---
@@ -48,6 +48,11 @@ created: 2026-12-04
   - **Files:** `README.md`, `ARCHITECTURE.md`
   - **Done when:** `groundwork.py fresh` shows ARCHITECTURE.md as FRESH, and E9 still passes.
   - **Covers:** FR-6, FR-10
+
+- [ ] **T008** — Add the light/dark switch (FR-12): a labelled two-state control near the top of the page. It sets a class on the page root, which overrides the computer's setting, and saves only the choice in this browser. Test first in `look.spec.ts`, then build.
+  - **Files:** `src/pages/index.html`, `src/pages/style.css`, `src/pages/main.js`, `tests/browser/look.spec.ts`
+  - **Done when:** E23 and E24 pass (`npx playwright test look`), and the privacy test still passes (`npx playwright test privacy`).
+  - **Covers:** FR-5, FR-7, FR-9, FR-12, NFR-1
 
 ## Verification
 - [ ] **T900** — `groundwork.py verify` passes (format, lint, types, tests)

@@ -41,6 +41,9 @@ Redesign the page so it looks modern and friendly for a public audience. The pag
 | 11 | Phone layout? | Stacked, input first | Confirmed |
 | 12 | One output panel or one per action? | One shared panel | Confirmed |
 | 13 | Read-back | Looks right | Confirmed |
+| 14 | Can the user choose light or dark on the page? | Yes, a switch | Confirmed. Amends the out-of-scope item in §9 of this RFC |
+| 15 | Is the choice remembered after a reload? | Yes, in this browser only. No JSON is saved | Confirmed |
+| 16 | Default before the user chooses? | Follows the computer's setting | Confirmed |
 
 ### Read-back
 - **Confirmed:** A dark developer style that follows the computer's light or dark setting. Input on the left, output on the right. Phones stack, input first. Check, Format, Minify and Tree are buttons. Wording stays the same. Looks checked by screenshots and a checklist.
@@ -49,7 +52,7 @@ Redesign the page so it looks modern and friendly for a public audience. The pag
 - **Docs to update after approval:** README.md (how to use the page, the screenshots section), ARCHITECTURE.md (the page layout).
 
 ## 4. Proposal
-- **Look:** a dark, developer-style page. It follows the computer's light or dark setting, with both themes meeting the contrast rule. One accent colour is chosen by the team. Text uses the system font. Spacing is comfortable.
+- **Look:** a dark, developer-style page. It follows the computer's light or dark setting by default, with both themes meeting the contrast rule. The user can switch between light and dark on the page. The choice is remembered in this browser. One accent colour is chosen by the team. Text uses the system font. Spacing is comfortable.
 - **Layout:** the input is on the left and the one output panel is on the right. On a phone the panel stacks below the input.
 - **Actions:** Check JSON, Format JSON, Minify JSON and Tree are buttons. The format indent is a choice next to its button. Each action shows its result in the one output panel.
 - **Tree:** the tree appears only after the Tree button is pressed. It is no longer shown automatically after a check. The tree's behaviour is otherwise unchanged.
@@ -74,7 +77,7 @@ Redesign the page so it looks modern and friendly for a public audience. The pag
 **Repos touched:** this repo only (jsonformatter).
 **Constitution check:**
 - User JSON never leaves the device: no new network call or third-party script.
-- User JSON is never logged or stored: no new storage.
+- User JSON is never logged or stored: no new storage of JSON. The only new stored value is the light or dark choice, kept in this browser.
 - No third-party scripts on the page: no fonts or icons loaded from outside.
 - Errors keep line and column: unchanged.
 **Cost / performance / security notes:** No new work on the input. Fonts and styles are local. The look change adds no measurable cost.
@@ -86,7 +89,6 @@ N/A, internal.
 - A new name for the page or new button wording.
 - A logo, brand colours or a custom font.
 - Animation or motion effects.
-- Dark or light setting controlled by the user on the page (it follows the computer only).
 - New features or new results.
 
 ## 10. Open questions

@@ -80,23 +80,23 @@
     "changes": 1
   },
   "DECISIONS/RFC-0005-ui-redesign.md": {
-    "hash": "8b678a294eb1f82e865f042b297c751e20ab976762ff7d58fabac3961d40d82d",
+    "hash": "e9b8a13e9d0e6d2bea4ec365216f982b794d829d155f27104881797007aae460",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T06:48:34+0000"
+        "at": "2026-12-04T07:16:02+0000"
       }
     ],
     "changes": 0
   },
   "specs/005-ui-redesign/spec.md": {
-    "hash": "832f8d5a4cc22af83bc955eb7bbe0bc4403fc0940ef6573163e1831b20c426f2",
+    "hash": "c406caefa35fab57c1f3fb0766a880310072d1996a372a6dbee8752684b5810e",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T07:09:32+0000"
+        "at": "2026-12-04T07:16:56+0000"
       }
     ],
-    "changes": 3
+    "changes": 5
   }
 }

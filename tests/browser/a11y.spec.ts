@@ -4,6 +4,10 @@ import { expect, test } from "@playwright/test";
 test("AC-9: every control can be reached with Tab and shows a focus outline", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Light" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Dark" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByLabel("Paste JSON")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.locator("#file-input")).toBeFocused();

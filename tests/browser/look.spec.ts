@@ -181,6 +181,8 @@ test("E10 (AC-8, FR-7): every control shows a focus outline, in dark and light",
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto("/");
     const order = [
+      "#theme-light",
+      "#theme-dark",
       "#input-text",
       "#file-input",
       "#check-button",
@@ -303,7 +305,7 @@ test("E22 (FR-11): buttons share one height, only Check JSON is solid, and the i
     if (bg === rgbOf(accent)) solid.push(name);
   }
   expect(solid).toEqual(["Check JSON"]);
-  const segmented = await boxOf(page, ".segmented");
+  const segmented = await boxOf(page, ".indent-choice .segmented");
   const format = await boxOf(page, "#format-button");
   expect(Math.abs(segmented.y - format.y)).toBeLessThan(60);
 });
@@ -323,4 +325,41 @@ test("E20 (T006): screenshots are written for a person to review at each size an
       await page.screenshot({ path: path.join(dir, `${scheme}-${width}.png`), fullPage: true });
     }
   }
+});
+
+test("E23 (AC-12, FR-12): the switch overrides the computer's setting", async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: "http://localhost:4173",
+    colorScheme: "dark",
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Light" }).click();
+  const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(background).toBe(SCHEME_BACKGROUND.light);
+  await expect(page.getByRole("button", { name: "Light" })).toHaveAttribute("aria-pressed", "true");
+  await context.close();
+});
+
+test("E24 (AC-12, FR-9, FR-12): the choice survives a reload, and only the choice is saved", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    baseURL: "http://localhost:4173",
+    colorScheme: "dark",
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Light" }).click();
+  await page.reload();
+  const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(background).toBe(SCHEME_BACKGROUND.light);
+
+  const typed = '{"secret": "e24-marker"}';
+  await page.getByLabel("Paste JSON").fill(typed);
+  await page.getByRole("button", { name: "Check JSON" }).click();
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  expect(stored).toContain("theme");
+  expect(stored).not.toContain("e24-marker");
+  await context.close();
 });
