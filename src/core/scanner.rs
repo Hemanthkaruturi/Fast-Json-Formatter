@@ -7,10 +7,11 @@ use std::collections::HashMap;
 
 use crate::report::RepeatedKey;
 
-/// Facts collected from a valid input.
+/// Facts collected from a valid input. `output` is empty unless the scan was asked to format.
 pub(crate) struct Summary {
     pub top_level_items: usize,
     pub repeated_keys: Vec<RepeatedKey>,
+    pub output: Vec<u8>,
 }
 
 /// The first problem found, with its position.
@@ -29,21 +30,36 @@ pub(crate) fn is_json_space(b: u8) -> bool {
 }
 
 /// Checks `bytes`. `invalid_at` is the index of the first byte that is not valid UTF-8, if any.
-pub(crate) fn scan(bytes: &[u8], invalid_at: Option<usize>) -> Result<Summary, Failure> {
+/// With `unit` set (one indent step, e.g. two spaces), the same pass also writes the input back
+/// with new whitespace. Tokens are copied as they are, so values and key order do not change.
+pub(crate) fn scan(
+    bytes: &[u8],
+    invalid_at: Option<usize>,
+    unit: Option<&'static [u8]>,
+) -> Result<Summary, Failure> {
     let mut s = Scanner {
         bytes,
         pos: 0,
         line: 1,
-        column: 1,
+        line_start: 0,
         invalid_at,
         stack: Vec::new(),
         repeated: Vec::new(),
         root_items: 0,
+        unit,
+        // Reserved once, so the output does not grow and copy itself many times over. Typical
+        // indented output is about twice the input, so one reservation of that size covers it.
+        out: if unit.is_some() {
+            Vec::with_capacity(bytes.len() * 2)
+        } else {
+            Vec::new()
+        },
     };
     s.run()?;
     Ok(Summary {
         top_level_items: s.root_items,
         repeated_keys: s.repeated,
+        output: s.out,
     })
 }
 
@@ -76,11 +92,15 @@ struct Scanner<'a> {
     bytes: &'a [u8],
     pos: usize,
     line: usize,
-    column: usize,
+    /// Byte index where the current line starts. The column is counted from it only on an error.
+    line_start: usize,
     invalid_at: Option<usize>,
     stack: Vec<Frame>,
     repeated: Vec<RepeatedKey>,
     root_items: usize,
+    /// One indent step when the output is wanted; `None` when only checking.
+    unit: Option<&'static [u8]>,
+    out: Vec<u8>,
 }
 
 impl Scanner<'_> {
@@ -110,9 +130,12 @@ impl Scanner<'_> {
                 self.skip_ws()?;
                 if self.peek()? == Some(b'}') {
                     self.advance();
+                    self.emit(b"{}");
                     self.close();
                     Ok(Expect::AfterValue)
                 } else {
+                    self.emit(b"{");
+                    self.emit_break();
                     Ok(Expect::Key)
                 }
             }
@@ -122,34 +145,47 @@ impl Scanner<'_> {
                 self.skip_ws()?;
                 if self.peek()? == Some(b']') {
                     self.advance();
+                    self.emit(b"[]");
                     self.close();
                     Ok(Expect::AfterValue)
                 } else {
+                    self.emit(b"[");
+                    self.emit_break();
                     Ok(Expect::Value)
                 }
             }
             b'"' => {
+                let start = self.pos;
                 self.string(None)?;
+                self.emit_from(start);
                 self.value_done();
                 Ok(Expect::AfterValue)
             }
             b'-' | b'0'..=b'9' => {
+                let start = self.pos;
                 self.number()?;
+                self.emit_from(start);
                 self.value_done();
                 Ok(Expect::AfterValue)
             }
             b't' => {
+                let start = self.pos;
                 self.literal(b"true")?;
+                self.emit_from(start);
                 self.value_done();
                 Ok(Expect::AfterValue)
             }
             b'f' => {
+                let start = self.pos;
                 self.literal(b"false")?;
+                self.emit_from(start);
                 self.value_done();
                 Ok(Expect::AfterValue)
             }
             b'n' => {
+                let start = self.pos;
                 self.literal(b"null")?;
+                self.emit_from(start);
                 self.value_done();
                 Ok(Expect::AfterValue)
             }
@@ -166,13 +202,16 @@ impl Scanner<'_> {
         }
         let line = self.line;
         let mut key = Vec::new();
+        let start = self.pos;
         self.string(Some(&mut key))?;
+        self.emit_from(start);
         self.note_key(key, line);
         self.skip_ws()?;
         match self.peek()? {
             None => self.fail("unexpected end of input"),
             Some(b':') => {
                 self.advance();
+                self.emit(b": ");
                 Ok(Expect::Value)
             }
             Some(_) => self.fail("expected a colon after a property name"),
@@ -193,6 +232,8 @@ impl Scanner<'_> {
             None => self.fail("unexpected end of input"),
             Some(b',') => {
                 self.advance();
+                self.emit(b",");
+                self.emit_break();
                 Ok(Some(if is_object {
                     Expect::Key
                 } else {
@@ -202,11 +243,15 @@ impl Scanner<'_> {
             Some(b'}') if is_object => {
                 self.advance();
                 self.close();
+                self.emit_break();
+                self.emit(b"}");
                 Ok(Some(Expect::AfterValue))
             }
             Some(b']') if !is_object => {
                 self.advance();
                 self.close();
+                self.emit_break();
+                self.emit(b"]");
                 Ok(Some(Expect::AfterValue))
             }
             Some(_) if is_object => self.fail("expected a comma or a closing brace"),
@@ -275,7 +320,6 @@ impl Scanner<'_> {
             && self.bytes_at(self.pos + 1) == Some(b'u')
         {
             let save = self.pos;
-            let (line, column) = (self.line, self.column);
             self.advance();
             self.advance();
             let low = self.hex4()?;
@@ -285,8 +329,6 @@ impl Scanner<'_> {
             }
             // Not a low surrogate: rewind and let the next escape be read normally.
             self.pos = save;
-            self.line = line;
-            self.column = column;
             return Ok('\u{FFFD}');
         }
         Ok(char::from_u32(high).unwrap_or('\u{FFFD}'))
@@ -336,13 +378,16 @@ impl Scanner<'_> {
     }
 
     /// Skips decimal digits and returns how many there were.
+    /// A digit is ASCII, so a run of digits never contains the invalid UTF-8 byte. The run ends
+    /// before that byte, and the next `peek` reports it.
     fn digits(&mut self) -> Res<usize> {
-        let mut n = 0;
-        while let Some(b'0'..=b'9') = self.peek()? {
-            self.advance();
-            n += 1;
-        }
-        Ok(n)
+        let start = self.pos;
+        let run = self.bytes[start..]
+            .iter()
+            .take_while(|b| b.is_ascii_digit())
+            .count();
+        self.pos += run;
+        Ok(run)
     }
 
     fn literal(&mut self, word: &[u8]) -> Res<()> {
@@ -356,10 +401,16 @@ impl Scanner<'_> {
         Ok(())
     }
 
+    /// Newlines can only appear between tokens (a raw line break inside a string is an error),
+    /// so the line count is kept here and nowhere else.
     fn skip_ws(&mut self) -> Res<()> {
         while let Some(b) = self.peek()? {
             if !is_json_space(b) {
                 break;
+            }
+            if b == b'\n' {
+                self.line += 1;
+                self.line_start = self.pos + 1;
             }
             self.advance();
         }
@@ -381,21 +432,48 @@ impl Scanner<'_> {
 
     /// Moves past the current byte. Callers only call this after `peek` returned a byte.
     fn advance(&mut self) {
-        let b = self.bytes[self.pos];
         self.pos += 1;
-        if b == b'\n' {
-            self.line += 1;
-            self.column = 1;
-        } else if b & 0xC0 != 0x80 {
-            // Continuation bytes of a multi-byte character do not start a new column.
-            self.column += 1;
+    }
+
+    /// The column of the current position: characters since the line start, counted from 1.
+    /// Continuation bytes of a multi-byte character do not count. Only computed on an error,
+    /// so the common path does no per-byte work.
+    fn column_at_pos(&self) -> usize {
+        let start = self.line_start.min(self.pos);
+        1 + self.bytes[start..self.pos]
+            .iter()
+            .filter(|&&b| b & 0xC0 != 0x80)
+            .count()
+    }
+
+    /// Writes `text` to the output, when the output is wanted.
+    fn emit(&mut self, text: &[u8]) {
+        if self.unit.is_some() {
+            self.out.extend_from_slice(text);
+        }
+    }
+
+    /// Copies the input from `start` up to the current position: one whole token.
+    fn emit_from(&mut self, start: usize) {
+        if self.unit.is_some() {
+            self.out.extend_from_slice(&self.bytes[start..self.pos]);
+        }
+    }
+
+    /// A line feed, then one indent step for each open array or object.
+    fn emit_break(&mut self) {
+        if let Some(unit) = self.unit {
+            self.out.push(b'\n');
+            for _ in 0..self.stack.len() {
+                self.out.extend_from_slice(unit);
+            }
         }
     }
 
     fn fail<T>(&self, message: &'static str) -> Res<T> {
         Err(Failure {
             line: self.line,
-            column: self.column,
+            column: self.column_at_pos(),
             message,
         })
     }

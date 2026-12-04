@@ -11,11 +11,12 @@ Your JSON never leaves your device. The check runs in your browser, using WebAss
 - **Clear errors:** shows the line, column and a short message for the first problem.
 - **Repeated keys:** warns when a key appears twice in the same object. The JSON is still valid.
 - **Large files:** handles files up to 100 MB. Larger files are refused and not read.
+- **Format:** formats valid JSON with 2 spaces, 4 spaces or a tab. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
 - **Keyboard and contrast:** every control works with the keyboard, and the text meets WCAG AA contrast.
 
 ## Use it
 
-Open the page and either paste JSON into the box and press **Check JSON**, or choose a file.
+Open the page and either paste JSON into the box and press **Check JSON**, or choose a file. To format valid JSON, pick an indent and press **Format JSON**.
 
 Not deployed yet. Until GitHub Pages is on, run it locally (see below).
 
@@ -48,6 +49,12 @@ Speed check for a 100 MB file (run by hand):
 cargo test --release --test perf -- --ignored --nocapture
 ```
 
+Browser speed check for formatting a 100 MB file (run by hand, with the page served):
+
+```bash
+node tests/perf/browser_format.mjs
+```
+
 Format and lint:
 
 ```bash
@@ -72,13 +79,16 @@ This project uses GroundWork specs (a spec-first process). The product and desig
 - `ARCHITECTURE.md` — how the parts fit together
 - `CONSTITUTION.md` — rules that must always hold (for example, no input leaves the device)
 - `DECISIONS/` — decisions, including RFC-0001 (the JSON validator)
+- `DECISIONS/RFC-0002-format-json.md` — decision for the formatter
 - `specs/001-json-validator/` — the spec, plan, tasks and test cases for the validator
+- `specs/002-format-json/` — the spec, plan, tasks and test cases for the formatter
 
 ## Limits (version 1)
 
 - Only the first syntax error is reported.
 - Files over 100 MB are refused.
-- Formatting, minifying and a tree view are planned for later.
+- Formatting output over 5 MB is download only, not shown on the page.
+- Minifying and a tree view are planned for later.
 
 ## License
 

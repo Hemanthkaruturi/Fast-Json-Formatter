@@ -5,7 +5,7 @@
 
 use std::time::Instant;
 
-use jsonformatter_core::{validate, Report};
+use jsonformatter_core::{format, validate, Formatted, Indent, Report};
 
 const SIZE_TARGET_BYTES: usize = 100 * 1024 * 1024;
 const TIME_TARGET_SECONDS: f64 = 1.0;
@@ -66,5 +66,39 @@ fn hundred_megabytes_in_under_one_second_and_under_500_mb() {
             );
         }
         None => println!("peak memory not measured: this system has no /proc/self/status"),
+    }
+}
+
+// E19 (spec 002, AC-10 in the core): formatting a 100 MB input must also finish in under 1 second.
+// Run it on its own, because the memory figure is for the whole process:
+//     cargo test --release --test perf format_ -- --ignored --nocapture
+#[test]
+#[ignore = "timing test: run on the reference laptop with --release --ignored"]
+fn format_hundred_megabytes_in_under_one_second() {
+    let input = big_array();
+    let started = Instant::now();
+    let formatted = format(&input, Indent::TwoSpaces);
+    let seconds = started.elapsed().as_secs_f64();
+
+    let Formatted::Output(text) = formatted else {
+        panic!("expected formatted output");
+    };
+    println!(
+        "formatted {} bytes into {} bytes in {:.3} s",
+        input.len(),
+        text.len(),
+        seconds
+    );
+    assert!(
+        seconds < TIME_TARGET_SECONDS,
+        "took {seconds:.3} s, target is under {TIME_TARGET_SECONDS} s"
+    );
+    if let Some(kb) = peak_memory_kb() {
+        println!("peak memory {} MB (includes input and output)", kb / 1024);
+        assert!(
+            kb < MEMORY_TARGET_KB,
+            "peak memory {} KB is over the 500 MB target",
+            kb
+        );
     }
 }

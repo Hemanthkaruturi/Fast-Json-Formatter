@@ -2,3 +2,9 @@
 {"ts": "2026-12-04T04:30:38+0000", "event": "requested", "ref": "RFC-0001-json-validator", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
 {"ts": "2026-12-04T04:30:38+0000", "event": "owner", "ref": "RFC-0001-json-validator", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
 {"ts": "2026-12-04T04:35:58+0000", "event": "created", "ref": "001-json-validator", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T05:15:00+0000", "event": "created", "ref": "RFC-0002-format-json", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T05:15:00+0000", "event": "requested", "ref": "RFC-0002-format-json", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T05:15:01+0000", "event": "owner", "ref": "RFC-0002-format-json", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T05:22:48+0000", "event": "created", "ref": "002-format-json", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T05:56:16+0000", "event": "support", "ref": "002-format-json", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T05:56:36+0000", "event": "implemented", "ref": "002-format-json", "by": "karuturihemanth@gmail.com", "via": "claude-code"}

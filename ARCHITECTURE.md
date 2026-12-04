@@ -65,12 +65,16 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
   The API is written down in this file (one repository, so no separate contract file). The validate call takes the
   raw bytes of the input and returns a plain object: `kind` ("valid", "invalid", "empty" or "too_large") and `ok`.
   Valid results carry size, top-level item count and repeated keys; invalid results carry line, column and message.
-  Other calls (format, minify, tree) are added to this section when their specs are approved.
+  `format_json` takes the same bytes and an indent name: "2", "4" or "tab". It first runs the validator's check, then
+  rewrites only the whitespace. For valid input it returns `kind` "formatted", `ok` true and `output` (the text as bytes).
+  Invalid, empty and too-large input get the same objects as `validate`. The page shows the output in a box only up to
+  5 MB; larger output is download only. The download name drops a trailing `.json` and adds `.formatted.json`.
+  Other calls (minify, tree) are added to this section when their specs are approved.
 - No other component boundary: there is one repository and no server.
 
 ## Cross-cutting concerns
 - Privacy: user JSON never leaves the device and is never logged or stored.
-- Performance: 100 MB formatted in under 1 second in the browser (PROJECT.md).
+- Performance: 100 MB checked in under 1 second in the browser (spec 001). 100 MB formatted in under 2 seconds in the browser (spec 002, PROJECT.md).
 - Secrets: none. The product needs no keys or accounts.
 - Auth and tenancy: not applicable (no accounts).
 
@@ -80,5 +84,6 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
 - Serve the page locally: `node tests/browser/serve.mjs`, then open http://localhost:4173
 - Browser tests: `npx playwright test -c tests/browser/playwright.config.ts` (starts the server itself)
 - Speed and memory check (run by hand): `cargo test --release --test perf -- --ignored --nocapture`
+- Browser speed check for formatting (run by hand, with the page served): `node tests/perf/browser_format.mjs`
 
 The core, the wrapper and the browser tests were run in this repo; see the feature's evals.

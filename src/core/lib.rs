@@ -3,9 +3,11 @@
 //! The one public entry point is [`validate`]. It takes the raw bytes of the input
 //! (pasted text or a file) and returns a [`Report`].
 
+mod format;
 mod report;
 mod scanner;
 
+pub use format::{format, Formatted, Indent};
 pub use report::{RepeatedKey, Report};
 
 /// Largest input that is read at all: 100 MB, taken as 100 × 1024 × 1024 bytes.
@@ -13,35 +15,73 @@ pub const MAX_INPUT_BYTES: usize = 100 * 1024 * 1024;
 
 const UTF8_BOM: &[u8] = &[0xEF, 0xBB, 0xBF];
 
-/// Checks `bytes` and says whether they are valid JSON.
-pub fn validate(bytes: &[u8]) -> Report {
+/// Why an input was not accepted. Checking and formatting give the same reasons.
+pub(crate) enum Refusal {
+    Invalid {
+        line: usize,
+        column: usize,
+        message: &'static str,
+    },
+    Empty,
+    TooLarge,
+}
+
+impl From<Refusal> for Report {
+    fn from(refusal: Refusal) -> Report {
+        match refusal {
+            Refusal::Invalid {
+                line,
+                column,
+                message,
+            } => Report::Invalid {
+                line,
+                column,
+                message,
+            },
+            Refusal::Empty => Report::Empty,
+            Refusal::TooLarge => Report::TooLarge,
+        }
+    }
+}
+
+/// Checks `bytes` in one pass. With `unit` set (one indent step), the same pass also builds the
+/// formatted text in the summary's `output`.
+pub(crate) fn check(
+    bytes: &[u8],
+    unit: Option<&'static [u8]>,
+) -> Result<scanner::Summary, Refusal> {
     if bytes.len() > MAX_INPUT_BYTES {
-        return Report::TooLarge;
+        return Err(Refusal::TooLarge);
     }
     let body = strip_bom(bytes);
     if body.iter().all(|&b| scanner::is_json_space(b)) {
-        return Report::Empty;
+        return Err(Refusal::Empty);
     }
     let invalid_at = match std::str::from_utf8(body) {
         Ok(_) => None,
         Err(e) => Some(e.valid_up_to()),
     };
-    match scanner::scan(body, invalid_at) {
+    scanner::scan(body, invalid_at, unit).map_err(|failure| Refusal::Invalid {
+        line: failure.line,
+        column: failure.column,
+        message: failure.message,
+    })
+}
+
+/// Checks `bytes` and says whether they are valid JSON.
+pub fn validate(bytes: &[u8]) -> Report {
+    match check(bytes, None) {
         Ok(summary) => Report::Valid {
             size_bytes: bytes.len(),
             top_level_items: summary.top_level_items,
             repeated_keys: summary.repeated_keys,
         },
-        Err(failure) => Report::Invalid {
-            line: failure.line,
-            column: failure.column,
-            message: failure.message,
-        },
+        Err(refusal) => refusal.into(),
     }
 }
 
 /// Drops a leading UTF-8 byte-order mark, if there is one.
-fn strip_bom(bytes: &[u8]) -> &[u8] {
+pub(crate) fn strip_bom(bytes: &[u8]) -> &[u8] {
     bytes.strip_prefix(UTF8_BOM).unwrap_or(bytes)
 }
 
@@ -51,6 +91,8 @@ mod tests_bom;
 mod tests_count;
 #[cfg(test)]
 mod tests_empty;
+#[cfg(test)]
+mod tests_format;
 #[cfg(test)]
 mod tests_fuzz;
 #[cfg(test)]

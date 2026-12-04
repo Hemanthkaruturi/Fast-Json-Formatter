@@ -16,7 +16,7 @@ a problem when the data is private.
 
 ## Why now / what success looks like
 The formatter handles large files quickly and keeps the user's data on their device.
-Target: format a 100 MB file in under 1 second, measured in the browser on a laptop.
+Target: format a 100 MB file in under 2 seconds, measured in the browser on a laptop. (Changed from 1 second on the user's decision, after measuring on this machine.)
 
 ## Scope
 **In scope (first version):**
