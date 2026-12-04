@@ -4,6 +4,7 @@
 //! The scanner copies every token as it is, so strings, number text, key text and key order
 //! stay the same, including repeated keys (FR-3). No value tree is built (NFR-2).
 
+use crate::scanner::{Output, Summary};
 use crate::{check, Refusal};
 
 /// The indent the user chose.
@@ -43,7 +44,12 @@ pub enum Formatted {
 
 /// Checks `bytes` and, if they are valid JSON, returns them with only the whitespace changed.
 pub fn format(bytes: &[u8], indent: Indent) -> Formatted {
-    match check(bytes, Some(indent.unit())) {
+    to_formatted(check(bytes, Output::Indented(indent.unit())))
+}
+
+/// Turns a check result into the outcome. Minify uses it too, so both give the same refusals.
+pub(crate) fn to_formatted(checked: Result<Summary, Refusal>) -> Formatted {
+    match checked {
         Ok(summary) => Formatted::Output(summary.output),
         Err(Refusal::Invalid {
             line,

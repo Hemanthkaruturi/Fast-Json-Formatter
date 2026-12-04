@@ -15,10 +15,10 @@
     }
   },
   "ARCHITECTURE.md": {
-    "at": "2026-12-04T06:04:17+0000",
+    "at": "2026-12-04T06:14:41+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796364257,
-    "hash": "d0f99151ba755ec8",
+    "epoch": 1796364881,
+    "hash": "e6ebe093dc674e09",
     "snapshot": {
       "layout": {
         "mode": "\"standard\"",
@@ -27,7 +27,8 @@
       },
       "rfcs": [
         "RFC-0001-json-validator",
-        "RFC-0002-format-json"
+        "RFC-0002-format-json",
+        "RFC-0003-minify-json"
       ],
       "signals": {
         ".github/workflows/pages.yml": "1f61d612f77d9ff6",

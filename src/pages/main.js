@@ -1,7 +1,7 @@
-// The page: reads the input, checks it and formats it. No network calls carry the input,
+// The page: reads the input, checks it, formats it and minifies it. No network calls carry the input,
 // nothing is stored, and nothing is logged (CONSTITUTION guardrails).
 
-import init, { format_json, validate } from "./pkg/jsonformatter_web.js";
+import init, { format_json, minify_json, validate } from "./pkg/jsonformatter_web.js";
 
 const MAX_BYTES = 100 * 1024 * 1024; // matches the core's limit
 const SHOW_LIMIT_BYTES = 5 * 1024 * 1024; // larger results are download only (FR-6)
@@ -11,11 +11,44 @@ const checkButton = document.getElementById("check-button");
 const fileInput = document.getElementById("file-input");
 const result = document.getElementById("result");
 const formatButton = document.getElementById("format-button");
-const formatResult = document.getElementById("format-result");
-const outputArea = document.getElementById("output-area");
-const outputText = document.getElementById("output-text");
-const outputNote = document.getElementById("output-note");
-const downloadLink = document.getElementById("download-link");
+const minifyButton = document.getElementById("minify-button");
+
+/** One output section (Format or Minify): its result line, text box, note and download link. */
+function outputSection(ids, names, label) {
+  return {
+    result: document.getElementById(ids.result),
+    area: document.getElementById(ids.area),
+    text: document.getElementById(ids.text),
+    note: document.getElementById(ids.note),
+    link: document.getElementById(ids.link),
+    names,
+    label,
+    downloadUrl: null,
+  };
+}
+
+const formatSection = outputSection(
+  {
+    result: "format-result",
+    area: "output-area",
+    text: "output-text",
+    note: "output-note",
+    link: "download-link",
+  },
+  { pasted: "formatted.json", suffix: ".formatted.json" },
+  "Formatted",
+);
+const minifySection = outputSection(
+  {
+    result: "minify-result",
+    area: "minify-output-area",
+    text: "minify-output-text",
+    note: "minify-output-note",
+    link: "minify-download-link",
+  },
+  { pasted: "minified.json", suffix: ".min.json" },
+  "Minified",
+);
 
 let ready = init().then(
   () => true,
@@ -24,7 +57,6 @@ let ready = init().then(
 
 // The file the user opened last, or null once they type in the text box (FR-7 names the download).
 let currentFile = null;
-let downloadUrl = null;
 
 /** Human-readable size, e.g. "1.6 MB". */
 function formatSize(bytes) {
@@ -68,8 +100,8 @@ function show(answer, box) {
   box.append(line);
 }
 
-function showMessage(box, text) {
-  box.className = "result error";
+function showMessage(box, text, kind = "error") {
+  box.className = `result ${kind}`;
   box.replaceChildren();
   const line = document.createElement("div");
   line.textContent = text;
@@ -84,44 +116,39 @@ async function checkBytes(bytes) {
   show(validate(bytes), result);
 }
 
-/** The name of the download: a trailing ".json" is removed, then ".formatted.json" is added (FR-7). */
-function downloadName(fileName) {
-  if (fileName === null) return "formatted.json";
-  return `${fileName.replace(/\.json$/i, "")}.formatted.json`;
+/** The download name: a trailing ".json" is removed and the section's suffix added (FR-7). */
+function downloadName(fileName, names) {
+  if (fileName === null) return names.pasted;
+  return `${fileName.replace(/\.json$/i, "")}${names.suffix}`;
 }
 
-function clearOutput() {
-  outputArea.hidden = true;
-  outputText.value = "";
-  outputNote.textContent = "";
-  downloadLink.hidden = true;
-  if (downloadUrl !== null) {
-    URL.revokeObjectURL(downloadUrl);
-    downloadUrl = null;
+function clearOutput(section) {
+  section.area.hidden = true;
+  section.text.value = "";
+  section.note.textContent = "";
+  section.link.hidden = true;
+  if (section.downloadUrl !== null) {
+    URL.revokeObjectURL(section.downloadUrl);
+    section.downloadUrl = null;
   }
 }
 
-/** Shows a formatted result: the text when it is small enough, and always the download (FR-5, FR-6, FR-7). */
-function showOutput(output, fileName) {
-  clearOutput();
+/** Shows a result: the text when it is small enough, and always the download (FR-5, FR-6, FR-7). */
+function showOutput(section, output, fileName) {
+  clearOutput(section);
   const blob = new Blob([output], { type: "application/json" });
-  downloadUrl = URL.createObjectURL(blob);
-  downloadLink.href = downloadUrl;
-  downloadLink.download = downloadName(fileName);
-  downloadLink.hidden = false;
-  outputArea.hidden = false;
+  section.downloadUrl = URL.createObjectURL(blob);
+  section.link.href = section.downloadUrl;
+  section.link.download = downloadName(fileName, section.names);
+  section.link.hidden = false;
+  section.area.hidden = false;
   if (output.byteLength <= SHOW_LIMIT_BYTES) {
-    outputText.value = new TextDecoder().decode(output);
-    outputNote.textContent = "";
+    section.text.value = new TextDecoder().decode(output);
   } else {
-    outputNote.textContent =
+    section.note.textContent =
       "The result is too large to show here (over 5 MB). Download it instead.";
   }
-  formatResult.className = "result valid";
-  formatResult.replaceChildren();
-  const line = document.createElement("div");
-  line.textContent = `Formatted. Size: ${formatSize(output.byteLength)}.`;
-  formatResult.append(line);
+  showMessage(section.result, `${section.label}. Size: ${formatSize(output.byteLength)}.`, "valid");
 }
 
 /** Reads the input the user is working on: the opened file if there is one, else the text. */
@@ -142,28 +169,32 @@ async function readSource() {
   }
 }
 
-async function formatInput() {
-  clearOutput();
+/** Runs one action on the input and shows its result in `section`. `run` gets the bytes. */
+async function runOnInput(section, run) {
+  clearOutput(section);
   if (!(await ready)) {
-    showMessage(formatResult, "The checker could not start. Reload the page.");
+    showMessage(section.result, "The checker could not start. Reload the page.");
     return;
   }
   const source = await readSource();
   if (source.refusal) {
-    show(source.refusal, formatResult);
+    show(source.refusal, section.result);
     return;
   }
   if (source.failure) {
-    showMessage(formatResult, source.failure);
+    showMessage(section.result, source.failure);
     return;
   }
-  const indent = document.querySelector('input[name="indent"]:checked').value;
-  const answer = format_json(source.bytes, indent);
-  if (answer.kind === "formatted") {
-    showOutput(answer.output, source.name);
+  const answer = run(source.bytes);
+  if (answer.ok) {
+    showOutput(section, answer.output, source.name);
   } else {
-    show(answer, formatResult);
+    show(answer, section.result);
   }
+}
+
+function selectedIndent() {
+  return document.querySelector('input[name="indent"]:checked').value;
 }
 
 checkButton.addEventListener("click", () => {
@@ -196,4 +227,10 @@ fileInput.addEventListener("change", async () => {
   await checkBytes(bytes);
 });
 
-formatButton.addEventListener("click", formatInput);
+formatButton.addEventListener("click", () =>
+  runOnInput(formatSection, (bytes) => format_json(bytes, selectedIndent())),
+);
+
+minifyButton.addEventListener("click", () =>
+  runOnInput(minifySection, (bytes) => minify_json(bytes)),
+);

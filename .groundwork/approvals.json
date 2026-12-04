@@ -38,5 +38,25 @@
       }
     ],
     "changes": 2
+  },
+  "DECISIONS/RFC-0003-minify-json.md": {
+    "hash": "729e1f6b2c15b1581a4be61f2af438427ff607204377ab515b3c78fb8e25dd59",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T06:07:00+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "specs/003-minify-json/spec.md": {
+    "hash": "06de07aff4192d6b7dd686ad63cdb3fa29b087fe2c2e9532d0027d55ba11c09f",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T06:07:31+0000"
+      }
+    ],
+    "changes": 0
   }
 }

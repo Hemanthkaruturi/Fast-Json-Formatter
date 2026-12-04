@@ -5,7 +5,7 @@ ADR (`ADR-NNNN-slug.md`). Numbers never change or get reused.
 
 | ID | Title | State | Notes |
 | --- | --- | --- | --- |
-| RFC-0001 | JSON validator | draft | Waiting for review and approval by Hemanth Karuturi |
 | RFC-0001 | JSON validator | approved, built | Built as proposed. Deployment check (001 task T903) still open |
 | RFC-0002 | JSON formatter (pretty-print) | approved, implemented | Built with one change: the speed target is 2 seconds, see ADR-0001 |
 | ADR-0001 | Formatter speed target changed from 1 to 2 seconds | accepted | Departs from RFC-0002 §2 |
+| RFC-0003 | JSON minify (remove whitespace) | approved | Approved by Hemanth Karuturi. Spec is 003-minify-json |

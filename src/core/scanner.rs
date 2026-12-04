@@ -7,7 +7,7 @@ use std::collections::HashMap;
 
 use crate::report::RepeatedKey;
 
-/// Facts collected from a valid input. `output` is empty unless the scan was asked to format.
+/// Facts collected from a valid input. `output` is empty unless the scan was asked to write one.
 pub(crate) struct Summary {
     pub top_level_items: usize,
     pub repeated_keys: Vec<RepeatedKey>,
@@ -29,13 +29,24 @@ pub(crate) fn is_json_space(b: u8) -> bool {
     matches!(b, b' ' | b'\t' | b'\n' | b'\r')
 }
 
+/// What the scan writes besides the check.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Output {
+    /// Check only; nothing is written.
+    None,
+    /// Every token, one per line, indented by one unit (e.g. two spaces) per level.
+    Indented(&'static [u8]),
+    /// Every token, with no whitespace outside strings (RFC-0003 §4).
+    Minified,
+}
+
 /// Checks `bytes`. `invalid_at` is the index of the first byte that is not valid UTF-8, if any.
-/// With `unit` set (one indent step, e.g. two spaces), the same pass also writes the input back
-/// with new whitespace. Tokens are copied as they are, so values and key order do not change.
+/// With an output other than `None`, the same pass also writes the input back with new
+/// whitespace. Tokens are copied as they are, so values and key order do not change.
 pub(crate) fn scan(
     bytes: &[u8],
     invalid_at: Option<usize>,
-    unit: Option<&'static [u8]>,
+    output: Output,
 ) -> Result<Summary, Failure> {
     let mut s = Scanner {
         bytes,
@@ -46,13 +57,14 @@ pub(crate) fn scan(
         stack: Vec::new(),
         repeated: Vec::new(),
         root_items: 0,
-        unit,
+        output,
         // Reserved once, so the output does not grow and copy itself many times over. Typical
         // indented output is about twice the input, so one reservation of that size covers it.
-        out: if unit.is_some() {
-            Vec::with_capacity(bytes.len() * 2)
-        } else {
-            Vec::new()
+        out: match output {
+            Output::None => Vec::new(),
+            // Minified output is never longer than the input, so the input size is enough.
+            Output::Minified => Vec::with_capacity(bytes.len()),
+            Output::Indented(_) => Vec::with_capacity(bytes.len() * 2),
         },
     };
     s.run()?;
@@ -98,8 +110,7 @@ struct Scanner<'a> {
     stack: Vec<Frame>,
     repeated: Vec<RepeatedKey>,
     root_items: usize,
-    /// One indent step when the output is wanted; `None` when only checking.
-    unit: Option<&'static [u8]>,
+    output: Output,
     out: Vec<u8>,
 }
 
@@ -211,7 +222,7 @@ impl Scanner<'_> {
             None => self.fail("unexpected end of input"),
             Some(b':') => {
                 self.advance();
-                self.emit(b": ");
+                self.emit_colon();
                 Ok(Expect::Value)
             }
             Some(_) => self.fail("expected a colon after a property name"),
@@ -448,21 +459,30 @@ impl Scanner<'_> {
 
     /// Writes `text` to the output, when the output is wanted.
     fn emit(&mut self, text: &[u8]) {
-        if self.unit.is_some() {
+        if self.output != Output::None {
             self.out.extend_from_slice(text);
+        }
+    }
+
+    /// The separator after an object key: a space only when the output is indented.
+    fn emit_colon(&mut self) {
+        match self.output {
+            Output::None => {}
+            Output::Indented(_) => self.out.extend_from_slice(b": "),
+            Output::Minified => self.out.push(b':'),
         }
     }
 
     /// Copies the input from `start` up to the current position: one whole token.
     fn emit_from(&mut self, start: usize) {
-        if self.unit.is_some() {
+        if self.output != Output::None {
             self.out.extend_from_slice(&self.bytes[start..self.pos]);
         }
     }
 
     /// A line feed, then one indent step for each open array or object.
     fn emit_break(&mut self) {
-        if let Some(unit) = self.unit {
+        if let Output::Indented(unit) = self.output {
             self.out.push(b'\n');
             for _ in 0..self.stack.len() {
                 self.out.extend_from_slice(unit);

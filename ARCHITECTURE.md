@@ -71,12 +71,15 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
   rewrites only the whitespace. For valid input it returns `kind` "formatted", `ok` true and `output` (the text as bytes).
   Invalid, empty and too-large input get the same objects as `validate`. The page shows the output in a box only up to
   5 MB; larger output is download only. The download name drops a trailing `.json` and adds `.formatted.json`.
-  Other calls (minify, tree) are added to this section when their specs are approved.
+  `minify_json` takes the same bytes and removes every space, tab and line break outside strings (spec 003). It has no
+  indent choice. For valid input it returns `kind` "minified", `ok` true and `output`; refusals are the same objects as
+  `validate`. The download name drops a trailing `.json` and adds `.min.json`; pasted text is `minified.json`.
+  The tree call is added to this section when its spec is approved.
 - No other component boundary: there is one repository and no server.
 
 ## Cross-cutting concerns
 - Privacy: user JSON never leaves the device and is never logged or stored.
-- Performance: 100 MB checked in under 1 second in the browser (spec 001). 100 MB formatted in under 2 seconds in the browser (spec 002, PROJECT.md).
+- Performance: 100 MB checked in under 1 second in the browser (spec 001). 100 MB formatted or minified in under 2 seconds in the browser (spec 002 and spec 003, PROJECT.md).
 - Secrets: none. The product needs no keys or accounts.
 - Auth and tenancy: not applicable (no accounts).
 
@@ -86,6 +89,6 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
 - Serve the page locally: `node tests/browser/serve.mjs`, then open http://localhost:4173
 - Browser tests: `npx playwright test -c tests/browser/playwright.config.ts` (starts the server itself)
 - Speed and memory check (run by hand): `cargo test --release --test perf -- --ignored --nocapture`
-- Browser speed check for formatting (run by hand, with the page served): `node tests/perf/browser_format.mjs`
+- Browser speed check (run by hand, with the page served): `node tests/perf/browser_format.mjs [format|minify]`
 
 The core, the wrapper and the browser tests were run in this repo; see the feature's evals.

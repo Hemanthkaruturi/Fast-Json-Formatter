@@ -12,11 +12,12 @@ Your JSON never leaves your device. The check runs in your browser, using WebAss
 - **Repeated keys:** warns when a key appears twice in the same object. The JSON is still valid.
 - **Large files:** handles files up to 100 MB. Larger files are refused and not read.
 - **Format:** formats valid JSON with 2 spaces, 4 spaces or a tab. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
+- **Minify:** removes every space, tab and line break outside strings. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
 - **Keyboard and contrast:** every control works with the keyboard, and the text meets WCAG AA contrast.
 
 ## Use it
 
-Open the page and either paste JSON into the box and press **Check JSON**, or choose a file. To format valid JSON, pick an indent and press **Format JSON**.
+Open the page and either paste JSON into the box and press **Check JSON**, or choose a file. To format valid JSON, pick an indent and press **Format JSON**. To minify valid JSON, press **Minify JSON**.
 
 Not deployed yet. Until GitHub Pages is on, run it locally (see below).
 
@@ -49,10 +50,11 @@ Speed check for a 100 MB file (run by hand):
 cargo test --release --test perf -- --ignored --nocapture
 ```
 
-Browser speed check for formatting a 100 MB file (run by hand, with the page served):
+Browser speed check for formatting or minifying a 100 MB file (run by hand, with the page served):
 
 ```bash
-node tests/perf/browser_format.mjs
+node tests/perf/browser_format.mjs minify
+node tests/perf/browser_format.mjs format
 ```
 
 Format and lint:
@@ -82,13 +84,15 @@ This project uses GroundWork specs (a spec-first process). The product and desig
 - `DECISIONS/RFC-0002-format-json.md` — decision for the formatter
 - `specs/001-json-validator/` — the spec, plan, tasks and test cases for the validator
 - `specs/002-format-json/` — the spec, plan, tasks and test cases for the formatter
+- `DECISIONS/RFC-0003-minify-json.md` — decision for minifying
+- `specs/003-minify-json/` — the spec, plan, tasks and test cases for minifying
 
 ## Limits (version 1)
 
 - Only the first syntax error is reported.
 - Files over 100 MB are refused.
-- Formatting output over 5 MB is download only, not shown on the page.
-- Minifying and a tree view are planned for later.
+- Formatting or minifying output over 5 MB is download only, not shown on the page.
+- A tree view is planned for later.
 
 ## License
 

@@ -3,7 +3,8 @@
 
 use js_sys::{Array, Object, Reflect, Uint8Array};
 use jsonformatter_core::{
-    format as core_format, validate as core_validate, Formatted, Indent, RepeatedKey, Report,
+    format as core_format, minify as core_minify, validate as core_validate, Formatted, Indent,
+    RepeatedKey, Report,
 };
 use wasm_bindgen::prelude::*;
 
@@ -84,6 +85,30 @@ pub fn validate(bytes: &[u8]) -> Result<JsValue, JsValue> {
     Ok(obj.into())
 }
 
+/// The outcome of formatting or minifying, in plain Rust before it becomes a JavaScript object.
+#[derive(Debug, PartialEq)]
+pub(crate) enum Rewrite {
+    Text(Vec<u8>),
+    Refused(Refusal),
+}
+
+pub(crate) fn rewrite_for(formatted: Formatted) -> Rewrite {
+    match formatted {
+        Formatted::Output(text) => Rewrite::Text(text),
+        Formatted::Invalid {
+            line,
+            column,
+            message,
+        } => Rewrite::Refused(Refusal::Invalid {
+            line,
+            column,
+            message,
+        }),
+        Formatted::Empty => Rewrite::Refused(Refusal::Empty),
+        Formatted::TooLarge => Rewrite::Refused(Refusal::TooLarge),
+    }
+}
+
 /// Formats the bytes with the indent the user chose: "2", "4" or "tab" (spec FR-2).
 /// For valid input, `kind` is "formatted", `ok` is true and `output` holds the text as bytes.
 /// Any other input gets the same refusal objects as `validate`.
@@ -91,27 +116,28 @@ pub fn validate(bytes: &[u8]) -> Result<JsValue, JsValue> {
 pub fn format_json(bytes: &[u8], indent: &str) -> Result<JsValue, JsValue> {
     let indent = parse_indent(indent)
         .ok_or_else(|| JsValue::from_str(&format!("unknown indent: {indent}")))?;
+    rewrite_object("formatted", rewrite_for(core_format(bytes, indent)))
+}
+
+/// Minifies the bytes: whitespace outside strings is removed (spec FR-2).
+/// For valid input, `kind` is "minified", `ok` is true and `output` holds the text as bytes.
+/// Any other input gets the same refusal objects as `validate`.
+#[wasm_bindgen]
+pub fn minify_json(bytes: &[u8]) -> Result<JsValue, JsValue> {
+    rewrite_object("minified", rewrite_for(core_minify(bytes)))
+}
+
+/// Builds the JavaScript object for a formatting or minifying outcome. `kind` names the
+/// outcome for valid input; refusals are written the same way for both.
+fn rewrite_object(kind: &str, rewrite: Rewrite) -> Result<JsValue, JsValue> {
     let obj = Object::new();
-    match core_format(bytes, indent) {
-        Formatted::Output(text) => {
-            set(&obj, "kind", "formatted".into())?;
+    match rewrite {
+        Rewrite::Text(text) => {
+            set(&obj, "kind", kind.into())?;
             set(&obj, "ok", true.into())?;
             set(&obj, "output", Uint8Array::from(text.as_slice()).into())?;
         }
-        Formatted::Invalid {
-            line,
-            column,
-            message,
-        } => set_refusal(
-            &obj,
-            Refusal::Invalid {
-                line,
-                column,
-                message,
-            },
-        )?,
-        Formatted::Empty => set_refusal(&obj, Refusal::Empty)?,
-        Formatted::TooLarge => set_refusal(&obj, Refusal::TooLarge)?,
+        Rewrite::Refused(refusal) => set_refusal(&obj, refusal)?,
     }
     Ok(obj.into())
 }
@@ -186,6 +212,39 @@ mod tests {
     #[test]
     fn empty_input_maps_to_the_empty_answer() {
         assert_eq!(answer_for(b"  "), Answer::Refused(Refusal::Empty));
+    }
+
+    // E13: minified text for valid input, and the same refusals as validate otherwise.
+    #[test]
+    fn e13_minify_gives_the_text_for_valid_input() {
+        assert_eq!(
+            rewrite_for(core_minify(br#"{"a": 1, "b": [true, null]}"#)),
+            Rewrite::Text(br#"{"a":1,"b":[true,null]}"#.to_vec())
+        );
+    }
+
+    #[test]
+    fn e13_minify_refusal_matches_the_validators_position() {
+        assert_eq!(
+            rewrite_for(core_minify(br#"{"a": 1,}"#)),
+            Rewrite::Refused(Refusal::Invalid {
+                line: 1,
+                column: 9,
+                message: "expected a property name in quotes"
+            })
+        );
+    }
+
+    #[test]
+    fn e13_too_large_and_empty_map_to_their_refusals() {
+        assert_eq!(
+            rewrite_for(Formatted::TooLarge),
+            Rewrite::Refused(Refusal::TooLarge)
+        );
+        assert_eq!(
+            rewrite_for(core_minify(b"  ")),
+            Rewrite::Refused(Refusal::Empty)
+        );
     }
 
     // E9: an indent name the page does not offer is refused before any formatting.

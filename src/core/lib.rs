@@ -4,10 +4,12 @@
 //! (pasted text or a file) and returns a [`Report`].
 
 mod format;
+mod minify;
 mod report;
 mod scanner;
 
 pub use format::{format, Formatted, Indent};
+pub use minify::minify;
 pub use report::{RepeatedKey, Report};
 
 /// Largest input that is read at all: 100 MB, taken as 100 × 1024 × 1024 bytes.
@@ -44,12 +46,9 @@ impl From<Refusal> for Report {
     }
 }
 
-/// Checks `bytes` in one pass. With `unit` set (one indent step), the same pass also builds the
-/// formatted text in the summary's `output`.
-pub(crate) fn check(
-    bytes: &[u8],
-    unit: Option<&'static [u8]>,
-) -> Result<scanner::Summary, Refusal> {
+/// Checks `bytes` in one pass. With an indented output, the same pass also builds the
+/// rewritten text in the summary's `output`.
+pub(crate) fn check(bytes: &[u8], output: scanner::Output) -> Result<scanner::Summary, Refusal> {
     if bytes.len() > MAX_INPUT_BYTES {
         return Err(Refusal::TooLarge);
     }
@@ -61,7 +60,7 @@ pub(crate) fn check(
         Ok(_) => None,
         Err(e) => Some(e.valid_up_to()),
     };
-    scanner::scan(body, invalid_at, unit).map_err(|failure| Refusal::Invalid {
+    scanner::scan(body, invalid_at, output).map_err(|failure| Refusal::Invalid {
         line: failure.line,
         column: failure.column,
         message: failure.message,
@@ -70,7 +69,7 @@ pub(crate) fn check(
 
 /// Checks `bytes` and says whether they are valid JSON.
 pub fn validate(bytes: &[u8]) -> Report {
-    match check(bytes, None) {
+    match check(bytes, scanner::Output::None) {
         Ok(summary) => Report::Valid {
             size_bytes: bytes.len(),
             top_level_items: summary.top_level_items,
@@ -101,5 +100,7 @@ mod tests_grammar;
 mod tests_keys;
 #[cfg(test)]
 mod tests_limit;
+#[cfg(test)]
+mod tests_minify;
 #[cfg(test)]
 mod tests_utf8;
