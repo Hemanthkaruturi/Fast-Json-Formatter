@@ -159,3 +159,44 @@ input[type="file"]:focus-visible {
   margin: 0.5rem 0 0;
   color: var(--warning);
 }
+
+/* The tree view (spec 004): one flat list; each row's indent follows its depth. */
+.tree {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.tree [role="treeitem"] {
+  padding: 0.3rem 0.6rem 0.3rem calc(0.6rem + var(--depth) * 1.25rem);
+  border-bottom: 1px solid #e0e0e0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.tree [role="treeitem"]:last-child {
+  border-bottom: 0;
+}
+.tree [role="treeitem"]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.tree .key {
+  font-weight: 600;
+}
+.tree .type {
+  color: #4a4a4a; /* 8.9:1 on white */
+  font-size: 0.9em;
+}
+.tree .repeat {
+  color: var(--warning);
+}
+.tree .show-all {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.9em;
+}
+.tree .show-all:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

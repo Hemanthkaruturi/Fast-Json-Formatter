@@ -74,12 +74,15 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
   `minify_json` takes the same bytes and removes every space, tab and line break outside strings (spec 003). It has no
   indent choice. For valid input it returns `kind` "minified", `ok` true and `output`; refusals are the same objects as
   `validate`. The download name drops a trailing `.json` and adds `.min.json`; pasted text is `minified.json`.
-  The tree call is added to this section when its spec is approved.
+  `tree_json` takes the same bytes and an optional `parent` index (spec 004). Without a parent it returns `rows` holding
+  the top-level row. With a parent it returns that row's direct children. Each row has `index`, `depth`, `key`, `repeated`,
+  `type`, `count`, `text` and `end`. Valid input over 5 MB returns `kind` "tree_not_shown". The page calls it again
+  each time the user opens a row, so only the rows on screen are built in JavaScript.
 - No other component boundary: there is one repository and no server.
 
 ## Cross-cutting concerns
 - Privacy: user JSON never leaves the device and is never logged or stored.
-- Performance: 100 MB checked in under 1 second in the browser (spec 001). 100 MB formatted or minified in under 2 seconds in the browser (spec 002 and spec 003, PROJECT.md).
+- Performance: 100 MB checked in under 1 second in the browser (spec 001). 100 MB formatted or minified in under 2 seconds in the browser (spec 002 and spec 003, PROJECT.md). The top row of a 5 MB file appears within 2 seconds in the browser (spec 004).
 - Secrets: none. The product needs no keys or accounts.
 - Auth and tenancy: not applicable (no accounts).
 

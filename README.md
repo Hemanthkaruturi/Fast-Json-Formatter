@@ -13,13 +13,14 @@ Your JSON never leaves your device. The check runs in your browser, using WebAss
 - **Large files:** handles files up to 100 MB. Larger files are refused and not read.
 - **Format:** formats valid JSON with 2 spaces, 4 spaces or a tab. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
 - **Minify:** removes every space, tab and line break outside strings. Values, number text and key order are kept. Results up to 5 MB show on the page; every result can be downloaded.
+- **Tree:** shows valid JSON up to 5 MB as a read-only tree. Each object and list opens and closes. Closed rows show their key, type and count. Arrow keys and Enter work the tree. Repeated keys are marked.
 - **Keyboard and contrast:** every control works with the keyboard, and the text meets WCAG AA contrast.
 
 ## Use it
 
-Open the page and either paste JSON into the box and press **Check JSON**, or choose a file. To format valid JSON, pick an indent and press **Format JSON**. To minify valid JSON, press **Minify JSON**.
+Open the page and either paste JSON into the box and press **Check JSON**, or choose a file. To format valid JSON, pick an indent and press **Format JSON**. To minify valid JSON, press **Minify JSON**. To browse valid JSON, use the **Tree** section (it appears after a valid check).
 
-Not deployed yet. Until GitHub Pages is on, run it locally (see below).
+Live at https://hemanthkaruturi.github.io/Fast-Json-Formatter/. You can also run it locally (see below).
 
 ## Run it locally
 
@@ -86,13 +87,15 @@ This project uses GroundWork specs (a spec-first process). The product and desig
 - `specs/002-format-json/` — the spec, plan, tasks and test cases for the formatter
 - `DECISIONS/RFC-0003-minify-json.md` — decision for minifying
 - `specs/003-minify-json/` — the spec, plan, tasks and test cases for minifying
+- `DECISIONS/RFC-0004-tree-view.md` — decision for the tree view
+- `specs/004-tree-view/` — the spec, plan, tasks and test cases for the tree view
 
 ## Limits (version 1)
 
 - Only the first syntax error is reported.
 - Files over 100 MB are refused.
 - Formatting or minifying output over 5 MB is download only, not shown on the page.
-- A tree view is planned for later.
+- The tree is shown for valid input of up to 5 MB only, and only for the rows on screen.
 
 ## License
 

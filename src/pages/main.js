@@ -1,7 +1,8 @@
 // The page: reads the input, checks it, formats it and minifies it. No network calls carry the input,
 // nothing is stored, and nothing is logged (CONSTITUTION guardrails).
 
-import init, { format_json, minify_json, validate } from "./pkg/jsonformatter_web.js";
+import init, { format_json, minify_json, tree_json, validate } from "./pkg/jsonformatter_web.js";
+import { drawTree } from "./tree.js";
 
 const MAX_BYTES = 100 * 1024 * 1024; // matches the core's limit
 const SHOW_LIMIT_BYTES = 5 * 1024 * 1024; // larger results are download only (FR-6)
@@ -12,6 +13,8 @@ const fileInput = document.getElementById("file-input");
 const result = document.getElementById("result");
 const formatButton = document.getElementById("format-button");
 const minifyButton = document.getElementById("minify-button");
+const treeResult = document.getElementById("tree-result");
+const treeView = document.getElementById("tree-view");
 
 /** One output section (Format or Minify): its result line, text box, note and download link. */
 function outputSection(ids, names, label) {
@@ -113,7 +116,27 @@ async function checkBytes(bytes) {
     showMessage(result, "The checker could not start. Reload the page.");
     return;
   }
-  show(validate(bytes), result);
+  const answer = validate(bytes);
+  show(answer, result);
+  showTree(bytes, answer);
+}
+
+function clearTree() {
+  treeView.replaceChildren();
+  treeResult.className = "output-note";
+  treeResult.replaceChildren();
+}
+
+/** Draws the tree for valid input of up to 5 MB, and says so when the input is too big (FR-1, FR-9). */
+function showTree(bytes, answer) {
+  clearTree();
+  if (answer.kind !== "valid") return;
+  const tree = tree_json(bytes);
+  if (tree.kind === "tree_not_shown") {
+    treeResult.textContent = "The tree is not shown for input over 5 MB.";
+    return;
+  }
+  drawTree(treeView, tree.rows[0], (index) => tree_json(bytes, index).rows);
 }
 
 /** The download name: a trailing ".json" is removed and the section's suffix added (FR-7). */
@@ -212,6 +235,7 @@ fileInput.addEventListener("change", async () => {
     return;
   }
   currentFile = file;
+  clearTree();
   if (file.size > MAX_BYTES) {
     // Refused before reading, so the contents are never loaded (FR-6).
     show({ kind: "too_large" }, result);

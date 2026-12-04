@@ -5,7 +5,7 @@
 
 use std::time::Instant;
 
-use jsonformatter_core::{format, minify, validate, Formatted, Indent, Report};
+use jsonformatter_core::{format, minify, tree_part, validate, Formatted, Indent, Report, Tree};
 
 const SIZE_TARGET_BYTES: usize = 100 * 1024 * 1024;
 const TIME_TARGET_SECONDS: f64 = 1.0;
@@ -135,4 +135,37 @@ fn format_hundred_megabytes_in_under_one_second() {
             kb
         );
     }
+}
+
+// E23 (spec 004, NFR-1 as a guide): building the top-level row of a 5 MB file, and the children of
+// its first row. Run it on its own:
+//     cargo test --release --test perf tree_ -- --ignored --nocapture
+#[test]
+#[ignore = "timing test: run on the reference laptop with --release --ignored"]
+fn tree_top_row_of_five_megabytes() {
+    // A flat array of small numbers, filled to just under 5 MB.
+    let mut input = b"[".to_vec();
+    while input.len() + 8 < 5 * 1024 * 1024 {
+        input.extend_from_slice(b"12345,");
+    }
+    input.extend_from_slice(b"0]");
+
+    let started = Instant::now();
+    let top = tree_part(&input, None);
+    let top_seconds = started.elapsed().as_secs_f64();
+    let started = Instant::now();
+    let children = tree_part(&input, Some(0));
+    let children_seconds = started.elapsed().as_secs_f64();
+
+    let (Tree::Rows(top), Tree::Rows(children)) = (top, children) else {
+        panic!("expected rows");
+    };
+    assert_eq!(top.len(), 1);
+    println!(
+        "top row of {} bytes in {:.3} s; its {} children in {:.3} s",
+        input.len(),
+        top_seconds,
+        children.len(),
+        children_seconds
+    );
 }

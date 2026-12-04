@@ -12,6 +12,39 @@ pub(crate) struct Summary {
     pub top_level_items: usize,
     pub repeated_keys: Vec<RepeatedKey>,
     pub output: Vec<u8>,
+    pub rows: Vec<Row>,
+}
+
+/// The kind of a value in the tree view.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RowKind {
+    Object,
+    Array,
+    String,
+    Number,
+    /// `true`, `false` or `null`.
+    Literal,
+}
+
+/// One value, in document order, for the tree view (spec 004). A container's row comes before
+/// its items; `end` is the index of the first row after the container's items.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Row {
+    /// Position of this row in document order; the top-level value is 0.
+    pub index: usize,
+    /// 0 for the top-level value; each nesting level adds 1.
+    pub depth: usize,
+    /// The key with escapes decoded; `None` for array items and the top-level value.
+    pub key: Option<String>,
+    /// True for a later entry of a key that already appeared in the same object.
+    pub repeated: bool,
+    pub kind: RowKind,
+    /// Items in an array, keys in an object; 0 for scalars.
+    pub count: usize,
+    /// A scalar's text exactly as written; empty for containers.
+    pub text: String,
+    /// Index of the first row after this row's items; `index + 1` for a scalar.
+    pub end: usize,
 }
 
 /// The first problem found, with its position.
@@ -38,6 +71,8 @@ pub(crate) enum Output {
     Indented(&'static [u8]),
     /// Every token, with no whitespace outside strings (RFC-0003 §4).
     Minified,
+    /// One row per value, for the tree view (spec 004). No text is written.
+    Rows,
 }
 
 /// Checks `bytes`. `invalid_at` is the index of the first byte that is not valid UTF-8, if any.
@@ -57,11 +92,13 @@ pub(crate) fn scan(
         stack: Vec::new(),
         repeated: Vec::new(),
         root_items: 0,
+        rows: Vec::new(),
+        pending_key: None,
         output,
         // Reserved once, so the output does not grow and copy itself many times over. Typical
         // indented output is about twice the input, so one reservation of that size covers it.
         out: match output {
-            Output::None => Vec::new(),
+            Output::None | Output::Rows => Vec::new(),
             // Minified output is never longer than the input, so the input size is enough.
             Output::Minified => Vec::with_capacity(bytes.len()),
             Output::Indented(_) => Vec::with_capacity(bytes.len() * 2),
@@ -72,6 +109,7 @@ pub(crate) fn scan(
         top_level_items: s.root_items,
         repeated_keys: s.repeated,
         output: s.out,
+        rows: s.rows,
     })
 }
 
@@ -84,6 +122,8 @@ enum Kind {
 /// One open array or object.
 struct Frame {
     kind: Kind,
+    /// Index of this container's row; only meaningful when rows are collected.
+    row: usize,
     /// Elements in an array, key-value pairs in an object.
     count: usize,
     /// Key hashes seen in this object, each with the exact key bytes to rule out collisions.
@@ -110,6 +150,9 @@ struct Scanner<'a> {
     stack: Vec<Frame>,
     repeated: Vec<RepeatedKey>,
     root_items: usize,
+    rows: Vec<Row>,
+    /// The key read just before the value it names, with its repeat flag (rows only).
+    pending_key: Option<(String, bool)>,
     output: Output,
     out: Vec<u8>,
 }
@@ -137,7 +180,8 @@ impl Scanner<'_> {
         match c {
             b'{' => {
                 self.advance();
-                self.stack.push(Frame::new(Kind::Object));
+                let row = self.open_row(RowKind::Object);
+                self.stack.push(Frame::new(Kind::Object, row));
                 self.skip_ws()?;
                 if self.peek()? == Some(b'}') {
                     self.advance();
@@ -152,7 +196,8 @@ impl Scanner<'_> {
             }
             b'[' => {
                 self.advance();
-                self.stack.push(Frame::new(Kind::Array));
+                let row = self.open_row(RowKind::Array);
+                self.stack.push(Frame::new(Kind::Array, row));
                 self.skip_ws()?;
                 if self.peek()? == Some(b']') {
                     self.advance();
@@ -168,36 +213,31 @@ impl Scanner<'_> {
             b'"' => {
                 let start = self.pos;
                 self.string(None)?;
-                self.emit_from(start);
-                self.value_done();
+                self.scalar(RowKind::String, start);
                 Ok(Expect::AfterValue)
             }
             b'-' | b'0'..=b'9' => {
                 let start = self.pos;
                 self.number()?;
-                self.emit_from(start);
-                self.value_done();
+                self.scalar(RowKind::Number, start);
                 Ok(Expect::AfterValue)
             }
             b't' => {
                 let start = self.pos;
                 self.literal(b"true")?;
-                self.emit_from(start);
-                self.value_done();
+                self.scalar(RowKind::Literal, start);
                 Ok(Expect::AfterValue)
             }
             b'f' => {
                 let start = self.pos;
                 self.literal(b"false")?;
-                self.emit_from(start);
-                self.value_done();
+                self.scalar(RowKind::Literal, start);
                 Ok(Expect::AfterValue)
             }
             b'n' => {
                 let start = self.pos;
                 self.literal(b"null")?;
-                self.emit_from(start);
-                self.value_done();
+                self.scalar(RowKind::Literal, start);
                 Ok(Expect::AfterValue)
             }
             _ => self.fail("expected a value"),
@@ -216,7 +256,13 @@ impl Scanner<'_> {
         let start = self.pos;
         self.string(Some(&mut key))?;
         self.emit_from(start);
-        self.note_key(key, line);
+        let name = self
+            .collects_rows()
+            .then(|| String::from_utf8_lossy(&key).into_owned());
+        let repeated = self.note_key(key, line);
+        if let Some(name) = name {
+            self.pending_key = Some((name, repeated));
+        }
         self.skip_ws()?;
         match self.peek()? {
             None => self.fail("unexpected end of input"),
@@ -459,7 +505,7 @@ impl Scanner<'_> {
 
     /// Writes `text` to the output, when the output is wanted.
     fn emit(&mut self, text: &[u8]) {
-        if self.output != Output::None {
+        if self.writes_text() {
             self.out.extend_from_slice(text);
         }
     }
@@ -467,7 +513,7 @@ impl Scanner<'_> {
     /// The separator after an object key: a space only when the output is indented.
     fn emit_colon(&mut self) {
         match self.output {
-            Output::None => {}
+            Output::None | Output::Rows => {}
             Output::Indented(_) => self.out.extend_from_slice(b": "),
             Output::Minified => self.out.push(b':'),
         }
@@ -475,7 +521,7 @@ impl Scanner<'_> {
 
     /// Copies the input from `start` up to the current position: one whole token.
     fn emit_from(&mut self, start: usize) {
-        if self.output != Output::None {
+        if self.writes_text() {
             self.out.extend_from_slice(&self.bytes[start..self.pos]);
         }
     }
@@ -498,6 +544,51 @@ impl Scanner<'_> {
         })
     }
 
+    fn writes_text(&self) -> bool {
+        matches!(self.output, Output::Indented(_) | Output::Minified)
+    }
+
+    fn collects_rows(&self) -> bool {
+        self.output == Output::Rows
+    }
+
+    /// Starts the row of a container and returns its index (0 when rows are not collected).
+    fn open_row(&mut self, kind: RowKind) -> usize {
+        if !self.collects_rows() {
+            return 0;
+        }
+        self.push_row(kind, String::new())
+    }
+
+    /// Records one scalar, copying its text as written, then counts it in its parent.
+    fn scalar(&mut self, kind: RowKind, start: usize) {
+        self.emit_from(start);
+        if self.collects_rows() {
+            let text = String::from_utf8_lossy(&self.bytes[start..self.pos]).into_owned();
+            let index = self.push_row(kind, text);
+            self.rows[index].end = index + 1;
+        }
+        self.value_done();
+    }
+
+    fn push_row(&mut self, kind: RowKind, text: String) -> usize {
+        let (key, repeated) = match self.pending_key.take() {
+            Some((name, repeated)) => (Some(name), repeated),
+            None => (None, false),
+        };
+        self.rows.push(Row {
+            index: self.rows.len(),
+            depth: self.stack.len(),
+            key,
+            repeated,
+            kind,
+            count: 0,
+            text,
+            end: 0,
+        });
+        self.rows.len() - 1
+    }
+
     /// A value (scalar or closed container) finished inside its parent, or at the top level.
     fn value_done(&mut self) {
         match self.stack.last_mut() {
@@ -509,6 +600,12 @@ impl Scanner<'_> {
     /// An array or object closed.
     fn close(&mut self) {
         if let Some(frame) = self.stack.pop() {
+            if self.collects_rows() {
+                let end = self.rows.len();
+                let row = &mut self.rows[frame.row];
+                row.count = frame.count;
+                row.end = end;
+            }
             match self.stack.last_mut() {
                 Some(parent) => parent.count += 1,
                 None => self.root_items = frame.count,
@@ -517,9 +614,9 @@ impl Scanner<'_> {
     }
 
     /// Records a key in the innermost object; reports it if the object already had it.
-    fn note_key(&mut self, key: Vec<u8>, line: usize) {
+    fn note_key(&mut self, key: Vec<u8>, line: usize) -> bool {
         let Some(frame) = self.stack.last_mut() else {
-            return;
+            return false;
         };
         debug_assert!(frame.kind == Kind::Object);
         let seen = frame.keys.entry(fnv1a(&key)).or_default();
@@ -528,16 +625,19 @@ impl Scanner<'_> {
                 key: String::from_utf8_lossy(&key).into_owned(),
                 line,
             });
+            true
         } else {
             seen.push(key.into_boxed_slice());
+            false
         }
     }
 }
 
 impl Frame {
-    fn new(kind: Kind) -> Self {
+    fn new(kind: Kind, row: usize) -> Self {
         Frame {
             kind,
+            row,
             count: 0,
             keys: HashMap::new(),
         }

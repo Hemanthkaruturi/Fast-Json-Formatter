@@ -3,8 +3,8 @@
 
 use js_sys::{Array, Object, Reflect, Uint8Array};
 use jsonformatter_core::{
-    format as core_format, minify as core_minify, validate as core_validate, Formatted, Indent,
-    RepeatedKey, Report,
+    format as core_format, minify as core_minify, tree_part, validate as core_validate, Formatted,
+    Indent, RepeatedKey, Report, Row, RowKind, Tree,
 };
 use wasm_bindgen::prelude::*;
 
@@ -83,6 +83,82 @@ pub fn validate(bytes: &[u8]) -> Result<JsValue, JsValue> {
         Answer::Refused(refusal) => set_refusal(&obj, refusal)?,
     }
     Ok(obj.into())
+}
+
+/// The tree view's answer, in plain Rust before it becomes a JavaScript object.
+#[derive(Debug, PartialEq)]
+pub(crate) enum TreeAnswer {
+    Rows(Vec<Row>),
+    Refused(Refusal),
+    NotShown,
+}
+
+pub(crate) fn tree_answer_for(bytes: &[u8], parent: Option<usize>) -> TreeAnswer {
+    match tree_part(bytes, parent) {
+        Tree::Rows(rows) => TreeAnswer::Rows(rows),
+        Tree::Invalid {
+            line,
+            column,
+            message,
+        } => TreeAnswer::Refused(Refusal::Invalid {
+            line,
+            column,
+            message,
+        }),
+        Tree::Empty => TreeAnswer::Refused(Refusal::Empty),
+        Tree::NotShown => TreeAnswer::NotShown,
+    }
+}
+
+/// Builds part of the tree. With no `parent`, `rows` holds the top-level row; with a `parent` index,
+/// it holds that row's direct children. For valid input of up to 5 MB, `kind` is "tree" and `ok` is
+/// true. Larger valid input gets `kind` "tree_not_shown". Any other input gets the same refusal
+/// objects as `validate`.
+#[wasm_bindgen]
+pub fn tree_json(bytes: &[u8], parent: Option<u32>) -> Result<JsValue, JsValue> {
+    let obj = Object::new();
+    match tree_answer_for(bytes, parent.map(|index| index as usize)) {
+        TreeAnswer::Rows(rows) => {
+            set(&obj, "kind", "tree".into())?;
+            set(&obj, "ok", true.into())?;
+            let list = Array::new();
+            for row in &rows {
+                let item: JsValue = row_object(row)?.into();
+                list.push(&item);
+            }
+            set(&obj, "rows", list.into())?;
+        }
+        TreeAnswer::Refused(refusal) => set_refusal(&obj, refusal)?,
+        TreeAnswer::NotShown => {
+            set(&obj, "kind", "tree_not_shown".into())?;
+            set(&obj, "ok", false.into())?;
+        }
+    }
+    Ok(obj.into())
+}
+
+fn row_object(row: &Row) -> Result<Object, JsValue> {
+    let item = Object::new();
+    set(&item, "index", (row.index as f64).into())?;
+    set(&item, "depth", (row.depth as f64).into())?;
+    let key = row.key.as_deref().map_or(JsValue::NULL, JsValue::from_str);
+    set(&item, "key", key)?;
+    set(&item, "repeated", row.repeated.into())?;
+    set(&item, "type", type_name(row.kind).into())?;
+    set(&item, "count", (row.count as f64).into())?;
+    set(&item, "text", row.text.as_str().into())?;
+    set(&item, "end", (row.end as f64).into())?;
+    Ok(item)
+}
+
+fn type_name(kind: RowKind) -> &'static str {
+    match kind {
+        RowKind::Object => "object",
+        RowKind::Array => "array",
+        RowKind::String => "string",
+        RowKind::Number => "number",
+        RowKind::Literal => "literal",
+    }
 }
 
 /// The outcome of formatting or minifying, in plain Rust before it becomes a JavaScript object.
@@ -186,6 +262,7 @@ fn set(obj: &Object, key: &str, value: JsValue) -> Result<(), JsValue> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use jsonformatter_core::MAX_TREE_BYTES;
 
     #[test]
     fn valid_array_answer_has_its_count() {
@@ -245,6 +322,38 @@ mod tests {
             rewrite_for(core_minify(b"  ")),
             Rewrite::Refused(Refusal::Empty)
         );
+    }
+
+    // E10: the tree answers with rows for valid input, the validator's refusal for invalid input,
+    // and NotShown for input over 5 MB.
+    #[test]
+    fn e10_tree_answer_gives_the_top_row_then_its_children() {
+        match tree_answer_for(b"[1, 2]", None) {
+            TreeAnswer::Rows(rows) => assert_eq!(rows.len(), 1),
+            other => panic!("expected rows, got {other:?}"),
+        }
+        match tree_answer_for(b"[1, 2]", Some(0)) {
+            TreeAnswer::Rows(rows) => assert_eq!(rows.len(), 2),
+            other => panic!("expected rows, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn e10_tree_answer_refuses_invalid_input_like_validate() {
+        assert_eq!(
+            tree_answer_for(br#"{"a": 1,}"#, None),
+            TreeAnswer::Refused(Refusal::Invalid {
+                line: 1,
+                column: 9,
+                message: "expected a property name in quotes"
+            })
+        );
+    }
+
+    #[test]
+    fn e10_tree_answer_is_not_shown_over_five_megabytes() {
+        let big = vec![b' '; MAX_TREE_BYTES + 1];
+        assert_eq!(tree_answer_for(&big, None), TreeAnswer::NotShown);
     }
 
     // E9: an indent name the page does not offer is refused before any formatting.

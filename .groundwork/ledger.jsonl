@@ -12,3 +12,7 @@
 {"ts": "2026-12-04T06:07:03+0000", "event": "created", "ref": "003-minify-json", "by": "karuturihemanth@gmail.com"}
 {"ts": "2026-12-04T06:20:02+0000", "event": "implemented", "ref": "003-minify-json", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
 {"ts": "2026-12-04T06:20:02+0000", "event": "support", "ref": "003-minify-json", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-04T06:23:53+0000", "event": "created", "ref": "RFC-0004-tree-view", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T06:26:08+0000", "event": "created", "ref": "004-tree-view", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-04T06:42:12+0000", "event": "implemented", "ref": "004-tree-view", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
+{"ts": "2026-12-04T06:42:12+0000", "event": "support", "ref": "004-tree-view", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
