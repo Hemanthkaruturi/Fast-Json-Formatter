@@ -1,0 +1,29 @@
+{
+  "standard": "0.12.0",
+  "layout": {
+    "mode": "standard",
+    "profile": "web",
+    "root": "src",
+    "decided_by": "karuturihemanth@gmail.com",
+    "decided": "2026-12-04"
+  },
+  "quality": {
+    "mode": "standard",
+    "decided_by": "karuturihemanth@gmail.com",
+    "decided": "2026-12-04",
+    "commands": {
+      "format": [
+        "cargo fmt --all --check && npx prettier --check src/pages tests/browser"
+      ],
+      "lint": [
+        "cargo clippy --workspace --all-targets -- -D warnings && npx eslint src/pages tests/browser"
+      ],
+      "types": [
+        "cargo check --workspace"
+      ],
+      "test": [
+        "cargo test --workspace && npx playwright test -c tests/browser/playwright.config.ts"
+      ]
+    }
+  }
+}

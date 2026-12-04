@@ -1,0 +1,15 @@
+[package]
+name = "jsonformatter-web"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly wrapper around jsonformatter-core for the browser page."
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+js-sys = "0.3.107"
+jsonformatter-core = { path = "../../" }
+wasm-bindgen = "0.2.130"

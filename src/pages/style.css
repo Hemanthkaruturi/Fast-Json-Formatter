@@ -1,0 +1,111 @@
+/* Colours are chosen to meet WCAG AA contrast (4.5:1 for text) on white. */
+:root {
+  --text: #1a1a1a; /* 17.40:1 on white */
+  --valid: #1b5e20; /* 7.87:1 on white; 7.00:1 on --valid-bg */
+  --valid-bg: #e8f5e9;
+  --error: #b71c1c; /* 6.57:1 on white; 5.74:1 on --error-bg */
+  --error-bg: #fdecea;
+  --warning: #7a4a00; /* 7.48:1 on white; 6.65:1 on --valid-bg */
+  --warning-bg: #fff4e0;
+  --focus: #0b57d0; /* 6.39:1 on white (focus outline) */
+  --border: #6b6b6b; /* 5.33:1 on white (input border) */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 1.5rem;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: #ffffff;
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin: 0 0 0.25rem;
+}
+h2 {
+  font-size: 1.125rem;
+  margin: 1.5rem 0 0.5rem;
+}
+.intro {
+  margin-top: 0;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  font-family: ui-monospace, monospace;
+  font-size: 0.95rem;
+  padding: 0.5rem;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.file-label {
+  margin: 0;
+  font-weight: 400;
+}
+
+/* Visible focus for every control, for keyboard users (NFR-3). */
+button:focus-visible,
+textarea:focus-visible,
+input[type="file"]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.result {
+  padding: 0.75rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  min-height: 3rem;
+}
+
+.result.valid {
+  color: var(--valid);
+  background: var(--valid-bg);
+  border-color: var(--valid);
+}
+.result.error {
+  color: var(--error);
+  background: var(--error-bg);
+  border-color: var(--error);
+}
+
+.result ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+.warning {
+  color: var(--warning);
+}

@@ -1,0 +1,9 @@
+# Local secrets (GroundWork): never commit them; list the names in .env.example
+.env
+.env.*
+!.env.example
+src/pages/pkg/
+node_modules/
+test-results/
+playwright-report/
+target/

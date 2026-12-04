@@ -1,0 +1,18 @@
+# groundwork: documents GroundWork owns (approvals hash their exact text)
+.groundwork/
+.devin/
+.codex/
+.claude/
+.agents/
+specs/
+bugs/
+DECISIONS/
+CONTRACTS/
+PROJECT.md
+ARCHITECTURE.md
+CONSTITUTION.md
+AGENTS.md
+CODEMAP.md
+src/pages/pkg/
+target/
+node_modules/

@@ -1,0 +1,22 @@
+{
+  "DECISIONS/RFC-0001-json-validator.md": {
+    "hash": "831e3e8ce6d5b187f455cade0d7afed1d663133047b137da6b5877655d076666",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T04:35:54+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "specs/001-json-validator/spec.md": {
+    "hash": "10c7443d62363416f4945345f613e9637ac7fa5d854e6200c85dc78292370be4",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-04T05:01:25+0000"
+      }
+    ],
+    "changes": 3
+  }
+}

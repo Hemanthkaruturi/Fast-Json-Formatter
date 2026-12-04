@@ -1,0 +1,30 @@
+{
+  "AGENTS.md": {
+    "at": "2026-12-04T05:10:10+0000",
+    "by": "karuturihemanth@gmail.com",
+    "epoch": 1796361010,
+    "hash": "75fb49f4ed33d38d",
+    "snapshot": {
+      "signals": {
+        "Cargo.toml": "85c4da6c17ff26f1",
+        "package.json": "5c7b31ca3831d197",
+        "src/pages/pkg/package.json": "856dbd806fa08588",
+        "src/wiring/Cargo.toml": "08bc4bd1b09e7cd6"
+      }
+    }
+  },
+  "CONSTITUTION.md": {
+    "at": "2026-12-04T04:23:11+0000",
+    "by": "karuturihemanth@gmail.com",
+    "epoch": 1796358191,
+    "hash": "cbcb01c5865bde04",
+    "snapshot": {}
+  },
+  "PROJECT.md": {
+    "at": "2026-12-04T04:26:43+0000",
+    "by": "karuturihemanth@gmail.com",
+    "epoch": 1796358403,
+    "hash": "79bb03eff481b28e",
+    "snapshot": {}
+  }
+}

@@ -1,0 +1,84 @@
+# jsonformatter — Architecture
+
+> High-level technical truth. Names used here are the names used everywhere else — do not
+> invent parallel vocabulary. Update in the same change as the thing it describes.
+
+## Overview
+A static web page. All JSON work runs in the browser: a Rust core, compiled to WebAssembly,
+formats, validates, minifies and builds the tree view. The page hands the user's text to the
+WebAssembly module and shows the result. No server receives user JSON.
+
+```
+Browser
+ ├─ Web page (HTML, CSS, JavaScript)  ── UI, file picker, text area, tree view
+ │        │ calls
+ │        ▼
+ ├─ WebAssembly module (built from Rust) ── format, validate, minify
+ │        │ uses
+ │        ▼
+ └─ Rust core library ── parsing and formatting logic (no browser code)
+```
+
+## Components and repositories
+| Component | Responsibility | Tech | Owner |
+| --- | --- | --- | --- |
+| Rust core (`src/core/`) | Parse, validate, format, minify JSON | Rust | Hemanth Karuturi |
+| WebAssembly wrapper (`src/wiring/`) | Expose the core to JavaScript | Rust + wasm-bindgen | Hemanth Karuturi |
+| Web page (`src/pages/`) | Input, output, file loading, tree view, settings | HTML, CSS, JavaScript | Hemanth Karuturi |
+
+One repository: `jsonformatter`.
+
+## Code layout
+Web profile, code root `src/` (GroundWork `layout`). The library layout was the first choice; it was switched to the web
+layout during the build, and the code was moved under `src/` (the user chose this). Roles: `src/core/` (pure Rust logic),
+`src/wiring/` (wasm entry, the only place that joins core to the browser), `src/pages/` (page and its generated `pkg/`,
+git-ignored), `src/components/` (empty for now). Tests live in `tests/` at the root, outside the layout.
+The wasm glue in `src/pages/pkg/` makes one same-origin request for its `.wasm` file; the layout check flags it (GW103) as a
+page network call. It is generated code, so it is left as a known warning until the check can skip build output.
+
+## Data flow
+1. The user pastes text or opens a file (up to 100 MB) in the page.
+2. The page passes the text to the WebAssembly module.
+3. The Rust core validates the text. On error it returns the line and column.
+4. On success the core returns formatted, minified or tree data.
+5. The page shows the result. Nothing leaves the browser.
+
+Large files: the core must process the input in chunks, not hold extra copies in memory.
+Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the file size). This is a decision by the agent (user said "you decide"); confirm it when the spec is written.
+
+## Tech stack and tools
+- Rust (stable toolchain) for the core.
+- WebAssembly build of the core with wasm-pack (wasm-bindgen inside).
+- Browser tests with Playwright (Node.js).
+- Plain HTML, CSS and JavaScript for the page. No framework chosen yet. JavaScript lint and format: ESLint and Prettier.
+- No database, no queue, no third-party service.
+
+## Deployment and environments
+- Hosting: GitHub Pages (static files only).
+- Pipeline (proposed by the agent, user said "you decide"; to confirm): GitHub Actions on every push to main runs
+  the quality gates, builds the WebAssembly module with wasm-pack, runs the browser tests, then publishes to GitHub Pages.
+- Environments: one production site only. No staging copy for now.
+- Rollback: redeploy the previous good commit from the Actions run history.
+
+## Boundaries and contracts
+- The page calls the WebAssembly module through a small, fixed API: format, validate, minify, tree.
+  The API is written down in this file (one repository, so no separate contract file). The validate call takes the
+  raw bytes of the input and returns a plain object: `kind` ("valid", "invalid", "empty" or "too_large") and `ok`.
+  Valid results carry size, top-level item count and repeated keys; invalid results carry line, column and message.
+  Other calls (format, minify, tree) are added to this section when their specs are approved.
+- No other component boundary: there is one repository and no server.
+
+## Cross-cutting concerns
+- Privacy: user JSON never leaves the device and is never logged or stored.
+- Performance: 100 MB formatted in under 1 second in the browser (PROJECT.md).
+- Secrets: none. The product needs no keys or accounts.
+- Auth and tenancy: not applicable (no accounts).
+
+## Local development
+- Test the core and the wrapper: `cargo test --workspace`
+- Build the WebAssembly module: `wasm-pack build src/wiring --target web --out-dir ../pages/pkg`
+- Serve the page locally: `node tests/browser/serve.mjs`, then open http://localhost:4173
+- Browser tests: `npx playwright test -c tests/browser/playwright.config.ts` (starts the server itself)
+- Speed and memory check (run by hand): `cargo test --release --test perf -- --ignored --nocapture`
+
+The core, the wrapper and the browser tests were run in this repo; see the feature's evals.

@@ -1,0 +1,17 @@
+[package]
+name = "jsonformatter-core"
+version = "0.1.0"
+edition = "2021"
+description = "Pure JSON checking logic: validity, line and column of the first error, top-level counts, repeated keys."
+license = "MIT"
+
+[lib]
+path = "src/core/lib.rs"
+
+[workspace]
+members = ["src/wiring"]
+
+[[test]]
+name = "perf"
+path = "tests/perf/large_input.rs"
+harness = true
