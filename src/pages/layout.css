@@ -9,6 +9,22 @@
   padding: 1rem 0 0.75rem; /* at most 72 px high from 1280 px wide (FR-1) */
 }
 
+.title-bar h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--md-primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
 /* One toolbar: the actions first, then the file picker and the theme switch at the end (FR-2). */
 .toolbar {
   display: flex;
