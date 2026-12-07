@@ -178,5 +178,45 @@
       }
     ],
     "changes": 0
+  },
+  "DECISIONS/RFC-0011-app-name.md": {
+    "hash": "ad53f91e13da2d26ea64ec898adb70665cf52c898780b24b8978bc44a8dc39f8",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-07T11:11:53+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "specs/010-app-name/spec.md": {
+    "hash": "79e3dba4f201c942ed4fa02a6caad5429b1432b3f541e29c586978a7f523fc6b",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-07T11:12:47+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "DECISIONS/RFC-0012-panel-full-screen.md": {
+    "hash": "1180baefc9a94637dda58e3b76d6a6883aed257f7677abf2a40f3ee477ba7d1a",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-07T11:18:30+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "specs/011-panel-full-screen/spec.md": {
+    "hash": "c798ce35da737c1edf4bdce680638b9f0d693c4bc73bc4b6831dd8d7607fc7c8",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-07T11:35:18+0000"
+      }
+    ],
+    "changes": 2
   }
 }

@@ -14,7 +14,7 @@ New code goes in its role folder; `groundwork.py layout` shows the rules.
 | Folder | Role | Code files | Holds |
 | --- | --- | --- | --- |
 | `.` | no role | 1 | Repo root: `Cargo.toml` (Rust crate and workspace settings), `package.json` (JavaScript tools). Foundation documents and specs. |
-| `src/pages` | pages | 5 | The page: `index.html`, `theme.css` (colours), `style.css` (surfaces, controls, snackbar), `layout.css` (toolbar, panel sizing), `tree.css` (tree look), `graph.css` (graph look), `motion.css` (animation), `main.js`, `feedback.js` (busy, current, snackbar, ripple), `tree.js`, `graph.js` (graph boxes, layout), `graph-view.js` (pan, zoom). Thin: calls the wasm module and shows the answer. |
+| `src/pages` | pages | 5 | The page: `index.html`, `theme.css` (colours), `style.css` (surfaces, controls, snackbar), `layout.css` (toolbar, panel sizing), `tree.css` (tree look), `graph.css` (graph look), `motion.css` (animation), `main.js`, `feedback.js` (busy, current, snackbar, ripple), `tree.js`, `graph.js` (graph boxes, layout), `graph-view.js` (pan, zoom), `line-numbers.js` (input line numbers), `full-screen.js` (panel full screen). Thin: calls the wasm module and shows the answer. |
 | `src/pages/pkg` | pages | 3 | Build output of wasm-pack (wasm glue and `.wasm`). Generated, git-ignored. Do not edit. |
 
 ## Outside systems (where they are called)

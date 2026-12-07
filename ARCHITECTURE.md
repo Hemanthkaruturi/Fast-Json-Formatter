@@ -75,6 +75,14 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
   ripple; under `prefers-reduced-motion: reduce` the ripple and slide stop, fades and hover stay. Only the first 50 tree rows animate. `main.js` replays
   the result fade on each new result. Browser tests run with reduced motion by default, since Playwright clicks only
   still elements; `aurora.spec.ts` and `material.spec.ts` turn motion on to test it.
+- Line numbers (`line-numbers.js`, spec 011): the input box does not wrap, so a row's number follows from its scroll
+  position; only the numbers in view are drawn, in an `aria-hidden` column over the box's left padding. Lines are
+  counted with an `indexOf` loop on each input event; drawing waits for the next frame so a big paste does not force
+  an early layout. Page code that replaces the text calls `setInputText`. While a line is over 1 MB the box wraps
+  (Chrome lays out a multi-MB unwrapped line too slowly), and each line's first row is worked out from its length.
+- Full screen (`full-screen.js`, spec 011): a button in each panel head adds `is-full` to the panel and the body; CSS
+  pins the toolbar at the window's top and fixes the panel below it. Only the panel's box changes, so content state
+  is kept. A 250 ms transform plays from the old box to the new (skipped with reduced motion); Esc closes.
 - Graph (`graph.js`, `graph-view.js`, `graph.css`, spec 009): after a tree is drawn, a Tree / Graph switch shows the
   same rows as absolutely placed boxes in one "world" element, with SVG curves for links, moved and scaled by one CSS
   transform (drag, +/−/Fit, Ctrl+wheel, arrow keys). Columns by depth; each box is level with its first open child. A box

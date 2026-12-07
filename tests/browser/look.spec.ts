@@ -190,7 +190,8 @@ test("E10 (AC-8, FR-7): every control shows a focus outline, in dark and light",
   for (const scheme of ["dark", "light"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto("/");
-    // Toolbar order of spec 007 FR-2, then the input panel (file button first, spec 008 FR-10).
+    // Toolbar order of spec 007 FR-2, then the input panel (file button first, spec 008 FR-10, then
+    // its full-screen button, spec 011 FR-1).
     const order = [
       "#check-button",
       "#format-button",
@@ -200,6 +201,7 @@ test("E10 (AC-8, FR-7): every control shows a focus outline, in dark and light",
       "#theme-light",
       "#theme-dark",
       "#file-input",
+      "#input-panel .full-screen-button",
       "#input-text",
     ];
     for (const selector of order) {

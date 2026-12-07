@@ -1,4 +1,4 @@
-# Fast JSON Formatter
+# JSON Studio
 
 A fast JSON checker for the browser. Paste JSON or open a file, and see at once whether it is valid.
 If it is not, you see the line, the column and a short message for the first problem.

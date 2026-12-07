@@ -12,6 +12,8 @@ import init, {
 import { drawTree } from "./tree.js";
 import { drawGraph } from "./graph.js";
 import { resetCurrent, runAction } from "./feedback.js";
+import { setInputText, setupLineNumbers } from "./line-numbers.js";
+import { setupFullScreen } from "./full-screen.js";
 
 const MAX_BYTES = 100 * 1024 * 1024; // matches the core's limit
 const SHOW_LIMIT_BYTES = 5 * 1024 * 1024; // larger results are download only (FR-6)
@@ -37,6 +39,9 @@ const viewButtons = {
   graph: document.getElementById("view-graph"),
 };
 const fileNameText = document.getElementById("file-name");
+
+setupLineNumbers(input, document.querySelector("#input-panel .line-numbers"));
+setupFullScreen([document.getElementById("input-panel"), document.getElementById("output-panel")]);
 
 const FORMAT_OUTPUT = {
   word: "Formatted",
@@ -297,7 +302,7 @@ fileInput.addEventListener("change", async () => {
     }
   }
   // The user may have picked another file while this one was read; only the latest file is shown.
-  if (currentFile === file) input.value = text;
+  if (currentFile === file) setInputText(text);
 });
 
 // Every action runs through runAction, which shows the busy and current marks (spec 007).

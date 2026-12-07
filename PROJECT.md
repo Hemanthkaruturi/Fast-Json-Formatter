@@ -1,11 +1,11 @@
-# jsonformatter — Project
+# JSON Studio — Project
 
 > Business context, not technical detail. Written for a new teammate, a stakeholder, or an
 > agent that needs to know *why* this exists. Technical shape lives in ARCHITECTURE.md.
 > Never guess a fact here: ask the user.
 
 ## What this is
-A fast JSON formatter for the web. Users paste or open JSON and get it formatted, checked and
+JSON Studio (repository `jsonformatter`) is a fast JSON formatter for the web. Users paste or open JSON and get it formatted, checked and
 explored in the browser. The core logic is written in Rust and compiled to WebAssembly, so it
 runs on the user's own device.
 

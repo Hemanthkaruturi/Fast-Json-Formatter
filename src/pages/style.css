@@ -88,6 +88,77 @@ textarea:focus-visible {
   min-height: 14rem;
 }
 
+/* The input box with its line numbers (spec 011 FR-8). The box keeps its own outline and focus ring;
+   the numbers lie over its left padding, inside the border, with the box's font and line height so
+   each sits beside its line. Long lines scroll under the opaque numbers (FR-9). */
+.editor {
+  --gutter: calc(var(--digits, 1) * 1ch + 1.2rem);
+  position: relative;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* 1ch of the numbers */
+  font-size: 0.95rem;
+}
+.editor textarea {
+  min-height: 0;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow: auto;
+  resize: none;
+  padding-left: calc(var(--gutter) + 0.6rem);
+}
+.line-numbers {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: var(--gutter);
+  overflow: hidden;
+  background: var(--field);
+  border-radius: 7px 0 0 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: right;
+  color: var(--md-on-surface-variant);
+  border-right: 1px solid var(--md-outline-variant);
+  user-select: none;
+}
+/* The full-screen button: an icon on the panel, no fill, 44 px square for touch (spec 011 FR-1, NFR-3).
+   The expand icon shows, or the collapse icon while its panel is full screen (FR-3). */
+.full-screen-button {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  color: var(--md-on-surface-variant);
+  background: transparent;
+}
+.full-screen-button .icon {
+  width: 22px;
+  height: 22px;
+}
+.full-screen-button .icon-collapse,
+.is-full .full-screen-button .icon-expand {
+  display: none;
+}
+.is-full .full-screen-button .icon-collapse {
+  display: block;
+}
+
+/* A line over 1 MB: wrap after a fixed number of characters, so rows can be counted (FR-9). */
+.editor.is-wrapped textarea {
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-break: anywhere; /* also before commas and brackets, so every full row has as many characters */
+}
+.line-numbers-column {
+  position: absolute;
+  top: 0;
+  right: 0.6rem;
+  left: 0;
+}
+.line-number {
+  position: absolute;
+  right: 0;
+}
+
 /* The file picker: the label is the visible outlined button; the input is hidden but focusable. */
 .file-picker {
   display: inline-flex;

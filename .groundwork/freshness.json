@@ -15,10 +15,10 @@
     }
   },
   "ARCHITECTURE.md": {
-    "at": "2026-12-04T10:20:39+0000",
+    "at": "2026-12-07T11:54:58+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796379639,
-    "hash": "737e37addf8ea0db",
+    "epoch": 1796644498,
+    "hash": "8705425851efd65f",
     "snapshot": {
       "layout": {
         "mode": "\"standard\"",
@@ -34,7 +34,9 @@
         "RFC-0006-aurora-glass-redesign",
         "RFC-0007-workspace-layout",
         "RFC-0008-material-theme",
-        "RFC-0009-graph-view"
+        "RFC-0009-graph-view",
+        "RFC-0011-app-name",
+        "RFC-0012-panel-full-screen"
       ],
       "signals": {
         ".github/workflows/pages.yml": "1f61d612f77d9ff6",
@@ -59,10 +61,10 @@
     "snapshot": {}
   },
   "PROJECT.md": {
-    "at": "2026-12-04T06:04:57+0000",
+    "at": "2026-12-07T11:16:11+0000",
     "by": "karuturihemanth@gmail.com",
-    "epoch": 1796364297,
-    "hash": "b95d96bcd86925d5",
+    "epoch": 1796642171,
+    "hash": "bda44239ce1f78a1",
     "snapshot": {}
   }
 }

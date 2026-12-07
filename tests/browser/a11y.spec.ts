@@ -21,6 +21,9 @@ test("AC-9: every control can be reached with Tab and shows a focus outline", as
   // The file button sits in the input panel header since spec 008 FR-10.
   await page.keyboard.press("Tab");
   await expect(page.locator("#file-input")).toBeFocused();
+  // Then the panel's full-screen button (spec 011 FR-1).
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#input-panel .full-screen-button")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Paste JSON")).toBeFocused();
 

@@ -11,7 +11,7 @@ test("page loads with input, file picker and result panel, and no console errors
   page.on("pageerror", (err) => errors.push(err.message));
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "JSON validator" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "JSON Studio" })).toBeVisible();
   await expect(page.getByLabel("Paste JSON")).toBeVisible();
   await expect(page.locator("#file-input")).toHaveCount(1);
   await expect(page.locator("#result")).toHaveCount(1);

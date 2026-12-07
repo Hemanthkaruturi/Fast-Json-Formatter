@@ -45,3 +45,11 @@
 {"ts": "2026-12-04T10:35:52+0000", "event": "created", "ref": "RFC-0010-tree-tools", "by": "karuturihemanth@gmail.com"}
 {"ts": "2026-12-04T10:37:28+0000", "event": "requested", "ref": "RFC-0010-tree-tools", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
 {"ts": "2026-12-04T11:00:10+0000", "event": "created", "ref": "bugs/001-uploaded-file-not-in-input", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-07T10:59:36+0000", "event": "created", "ref": "RFC-0011-app-name", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-07T10:59:36+0000", "event": "created", "ref": "RFC-0012-panel-full-screen", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-07T11:10:57+0000", "event": "support", "ref": "RFC-0011-app-name", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-07T11:10:58+0000", "event": "support", "ref": "RFC-0012-panel-full-screen", "by": "karuturihemanth@gmail.com", "who": ["Hemanth Karuturi"]}
+{"ts": "2026-12-07T11:12:00+0000", "event": "created", "ref": "010-app-name", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-07T11:16:11+0000", "event": "implemented", "ref": "010-app-name", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
+{"ts": "2026-12-07T11:18:34+0000", "event": "created", "ref": "011-panel-full-screen", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-07T11:54:59+0000", "event": "implemented", "ref": "011-panel-full-screen", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
