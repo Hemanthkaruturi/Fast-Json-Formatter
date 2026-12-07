@@ -1,7 +1,7 @@
 ---
 id: 013-quiet-pro-look
 spec: spec.md
-spec_version: a3f0e9b8038d9902976c23410bfaf91d22d9c7f95cbf31fe8a9f11f0dd2ffd5f
+spec_version: e3940ebe327df305192ababaf389dc33b149474a79fe747c9347ea6be45bfdd0
 plan: plan.md
 created: 2026-12-07
 ---

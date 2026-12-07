@@ -7,14 +7,14 @@ Read this before searching the code: it says where each kind of code lives.
 
 **Layout:** standard (web profile, root src)
 New code goes in its role folder; `groundwork.py layout` shows the rules.
-**Languages:** JavaScript/TypeScript (36 files)
+**Languages:** JavaScript/TypeScript (38 files)
 
 ## Folders
 
 | Folder | Role | Code files | Holds |
 | --- | --- | --- | --- |
 | `.` | no role | 1 | Repo root: `Cargo.toml` (Rust crate and workspace settings), `package.json` (JavaScript tools). Foundation documents and specs. |
-| `src/pages` | pages | 9 | The page: `index.html`, `theme.css` (colours), `style.css` (surfaces, controls), `layout.css` (toolbar, panel sizing, status bar), `tree.css` (tree look), `graph.css` (graph look), `motion.css` (animation), `main.js`, `feedback.js` (busy, current, ripple), `status-bar.js` (status bar verdict and counts), `size.js` (size text), `tree.js`, `graph.js` (graph boxes, layout), `graph-view.js` (pan, zoom), `line-numbers.js` (input line numbers), `full-screen.js` (panel full screen), `manifest.webmanifest` and `icons/` (app icons, no code). Thin: calls the wasm module and shows the answer. |
+| `src/pages` | pages | 10 | The page: `index.html`, `theme.css` (colours), `style.css` (surfaces, controls), `layout.css` (toolbar, panel sizing, status bar), `tree.css` (tree look), `graph.css` (graph look), `motion.css` (animation), `main.js`, `feedback.js` (busy, current, ripple), `status-bar.js` (status bar verdict and counts), `size.js` (size text), `tree.js`, `tree-tools.js` (tree search, expand, path), `graph.js` (graph boxes, layout), `graph-view.js` (pan, zoom), `line-numbers.js` (input line numbers), `full-screen.js` (panel full screen), `manifest.webmanifest` and `icons/` (app icons, no code). Thin: calls the wasm module and shows the answer. |
 | `src/pages/pkg` | pages | 3 | Build output of wasm-pack (wasm glue and `.wasm`). Generated, git-ignored. Do not edit. |
 
 ## Outside systems (where they are called)
@@ -35,7 +35,7 @@ None found.
 
 ## Tests
 
-- `tests/browser` (22 files)
+- `tests/browser` (23 files)
 - `tests/perf` (1 files)
 
 ## Notes

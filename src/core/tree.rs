@@ -63,7 +63,7 @@ fn children(rows: Vec<Row>, parent: usize) -> Vec<Row> {
 
 /// Indexes of the direct children of `parent`: they start at `parent + 1` and each one's `end`
 /// leads to the next.
-fn child_indexes(rows: &[Row], parent: usize) -> impl Iterator<Item = usize> + '_ {
+pub(crate) fn child_indexes(rows: &[Row], parent: usize) -> impl Iterator<Item = usize> + '_ {
     let end = rows.get(parent).map_or(0, |row| row.end);
     // `successors` works out the next index as it yields one, so it must stop itself at `end`.
     std::iter::successors(
@@ -80,7 +80,7 @@ fn rows_of(bytes: &[u8], select: impl FnOnce(Vec<Row>) -> Vec<Row>) -> Tree {
 }
 
 /// All rows of a valid input of up to 5 MB, or the answer for an input that has no tree.
-fn scan(bytes: &[u8]) -> Result<Vec<Row>, Tree> {
+pub(crate) fn scan(bytes: &[u8]) -> Result<Vec<Row>, Tree> {
     if bytes.len() > MAX_TREE_BYTES {
         return Err(Tree::NotShown);
     }

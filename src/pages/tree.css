@@ -83,6 +83,99 @@
 :is(.tree, .graph) .repeat {
   color: var(--warning);
 }
+/* Tree tools (spec 014): one bar above the tree, flush in the panel like the tree (spec 013 FR-6). */
+.tree-tools {
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+.tree-tools-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.4rem 0.8rem;
+}
+.tree-search {
+  flex: 1 1 16rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding-left: 0.6rem;
+  color: var(--muted);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--radius);
+}
+.tree-search input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 0.25rem;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.tree-search:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+.tree-search-status {
+  white-space: nowrap;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.tree-note {
+  margin: 0;
+  padding: 0 0.8rem 0.4rem;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.tree-path {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.8rem 0.4rem;
+}
+/* The line keeps its space while hidden: appearing on a row's mouse-down must not move the tree
+   under the pointer before the click ends. */
+.tree-path[hidden] {
+  visibility: hidden;
+}
+.tree-path-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--text);
+}
+#tree-copy .icon-done,
+#tree-copy.copied .icon-copy {
+  display: none;
+}
+#tree-copy.copied .icon-done {
+  display: inline;
+}
+/* Matches: a warm fill; the current one is the primary fill with an outline, so it differs by more
+   than colour (spec 014 FR-8, NFR-2). */
+.tree mark {
+  color: var(--md-surface-container);
+  background: var(--md-warning);
+  border-radius: 2px;
+}
+.tree mark.current {
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+@media (pointer: fine) {
+  .tree-search input {
+    height: 29px;
+    font-size: 13px;
+  }
+}
+
 .tree .show-all {
   margin-left: 0.5rem;
   min-height: 44px;

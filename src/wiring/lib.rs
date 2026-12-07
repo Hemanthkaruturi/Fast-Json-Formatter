@@ -1,10 +1,11 @@
 //! WebAssembly entry point for the page. Thin: it hands the bytes to the core and turns
 //! the answer into a plain JavaScript object (plan §4).
 
-use js_sys::{Array, Object, Reflect, Uint8Array};
+use js_sys::{Array, Object, Reflect, Uint32Array, Uint8Array};
 use jsonformatter_core::{
-    format as core_format, minify as core_minify, tree_part, tree_parts, validate as core_validate,
-    Formatted, Indent, RepeatedKey, Report, Row, RowKind, Tree,
+    format as core_format, minify as core_minify, tree_first, tree_part, tree_parts, tree_path,
+    tree_reveal, tree_search, validate as core_validate, Formatted, Indent, RepeatedKey, Report,
+    Row, RowKind, Tree,
 };
 use wasm_bindgen::prelude::*;
 
@@ -173,6 +174,78 @@ pub fn tree_children_json(bytes: &[u8], parents: Vec<u32>) -> Result<JsValue, Js
         Err(no_tree) => set_no_tree(&obj, tree_answer(no_tree))?,
     }
     Ok(obj.into())
+}
+
+/// Rows whose key or value contains `query` (spec 014 FR-4): `matches` holds their indexes in
+/// document order. Refusals are the same objects as `tree_json`.
+#[wasm_bindgen]
+pub fn tree_search_json(bytes: &[u8], query: &str) -> Result<JsValue, JsValue> {
+    tool_object(tree_search(bytes, query), |obj, matches| {
+        let indexes: Vec<u32> = matches.into_iter().map(|index| index as u32).collect();
+        set(obj, "matches", Uint32Array::from(&indexes[..]).into())
+    })
+}
+
+/// The rows above row `index` in `ancestors`, from the top, and in `parts[i]` the children of
+/// `ancestors[i]` (spec 014 FR-7). Refusals are the same objects as `tree_json`.
+#[wasm_bindgen]
+pub fn tree_reveal_json(bytes: &[u8], index: u32) -> Result<JsValue, JsValue> {
+    tool_object(tree_reveal(bytes, index as usize), |obj, reveal| {
+        let ancestors = Array::new();
+        for parent in reveal.ancestors {
+            ancestors.push(&(parent as f64).into());
+        }
+        set(obj, "ancestors", ancestors.into())?;
+        let parts = Array::new();
+        for rows in &reveal.parts {
+            parts.push(&rows_array(rows)?.into());
+        }
+        set(obj, "parts", parts.into())
+    })
+}
+
+/// The first `limit` rows of the fully opened document in `rows`, and `more` when there are
+/// others (spec 014 FR-2). Refusals are the same objects as `tree_json`.
+#[wasm_bindgen]
+pub fn tree_first_json(bytes: &[u8], limit: u32) -> Result<JsValue, JsValue> {
+    tool_object(tree_first(bytes, limit as usize), |obj, first| {
+        set(obj, "rows", rows_array(&first.rows)?.into())?;
+        set(obj, "more", first.more.into())
+    })
+}
+
+/// The path of row `index`, such as `$.users[3].name`, in `path` (spec 014 FR-10). Refusals are
+/// the same objects as `tree_json`.
+#[wasm_bindgen]
+pub fn tree_path_json(bytes: &[u8], index: u32) -> Result<JsValue, JsValue> {
+    tool_object(tree_path(bytes, index as usize), |obj, path| {
+        set(obj, "path", path.as_str().into())
+    })
+}
+
+/// `kind` "tree" and `ok` true plus what `fill` writes, or the tree's refusal.
+fn tool_object<T>(
+    answer: Result<T, Tree>,
+    fill: impl FnOnce(&Object, T) -> Result<(), JsValue>,
+) -> Result<JsValue, JsValue> {
+    let obj = Object::new();
+    match answer {
+        Ok(value) => {
+            set(&obj, "kind", "tree".into())?;
+            set(&obj, "ok", true.into())?;
+            fill(&obj, value)?;
+        }
+        Err(no_tree) => set_no_tree(&obj, tree_answer(no_tree))?,
+    }
+    Ok(obj.into())
+}
+
+fn rows_array(rows: &[Row]) -> Result<Array, JsValue> {
+    let list = Array::new();
+    for row in rows {
+        list.push(&row_object(row)?.into());
+    }
+    Ok(list)
 }
 
 fn row_object(row: &Row) -> Result<Object, JsValue> {
@@ -392,6 +465,25 @@ mod tests {
     fn e10_tree_answer_is_not_shown_over_five_megabytes() {
         let big = vec![b' '; MAX_TREE_BYTES + 1];
         assert_eq!(tree_answer_for(&big, None), TreeAnswer::NotShown);
+    }
+
+    // Spec 014 E6: the tree tools refuse input exactly as the tree does, so the page shows the same
+    // message whichever call it made.
+    #[test]
+    fn tree_tools_e6_refusals_match_the_tree() {
+        let big = vec![b' '; MAX_TREE_BYTES + 1];
+        for bytes in [&br#"{"a": 1,}"#[..], &b"  "[..], &big[..]] {
+            let expected = tree_answer_for(bytes, None);
+            let refusals = [
+                tree_search(bytes, "ab").err(),
+                tree_reveal(bytes, 1).err(),
+                tree_first(bytes, 10).err(),
+                tree_path(bytes, 1).err(),
+            ];
+            for refusal in refusals {
+                assert_eq!(tree_answer(refusal.expect("a refusal")), expected);
+            }
+        }
     }
 
     // E9: an indent name the page does not offer is refused before any formatting.

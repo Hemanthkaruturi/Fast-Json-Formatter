@@ -6,10 +6,15 @@ import init, {
   format_json,
   minify_json,
   tree_children_json,
+  tree_first_json,
   tree_json,
+  tree_path_json,
+  tree_reveal_json,
+  tree_search_json,
   validate,
 } from "./pkg/jsonformatter_web.js";
 import { drawTree } from "./tree.js";
+import { setupTreeTools } from "./tree-tools.js";
 import { drawGraph } from "./graph.js";
 import { resetCurrent, runAction } from "./feedback.js";
 import { setInputText, setupLineNumbers } from "./line-numbers.js";
@@ -45,6 +50,7 @@ const fileNameText = document.getElementById("file-name");
 setupStatusBar(document.querySelector(".status-bar"), input);
 setupLineNumbers(input, document.querySelector("#input-panel .line-numbers"));
 setupFullScreen([document.getElementById("input-panel"), document.getElementById("output-panel")]);
+const treeTools = setupTreeTools(treeView);
 
 const FORMAT_OUTPUT = {
   word: "Formatted",
@@ -140,6 +146,7 @@ function clearOutput() {
   outputNote.textContent = "";
   downloadLink.hidden = true;
   treeView.replaceChildren();
+  treeTools.stop();
   graphView.replaceChildren();
   pendingGraph = null;
   viewSwitch.hidden = true;
@@ -253,7 +260,15 @@ async function onShowTree() {
     showMessage(result, "The tree is not shown for input over 5 MB.", "warning");
     return;
   }
-  drawTree(treeView, tree.rows[0], (index) => tree_json(source.bytes, index).rows);
+  // The tools read the same bytes as the tree, kept until the next Show tree (spec 014 FR-12).
+  const bytes = source.bytes;
+  treeTools.start({
+    search: (query) => tree_search_json(bytes, query),
+    reveal: (index) => tree_reveal_json(bytes, index),
+    first: (limit) => tree_first_json(bytes, limit),
+    path: (index) => tree_path_json(bytes, index),
+  });
+  drawTree(treeView, tree.rows[0], (index) => tree_json(bytes, index).rows, treeTools.hooks);
   pendingGraph = () =>
     drawGraph(
       graphView,
@@ -267,6 +282,7 @@ async function onShowTree() {
 /** Shows the tree or the graph (spec 009 FR-1); the graph is drawn the first time it is chosen. */
 function showView(choice) {
   treeView.hidden = choice !== "tree";
+  treeTools.setShown(choice === "tree");
   graphView.hidden = choice !== "graph";
   for (const [name, button] of Object.entries(viewButtons)) {
     button.setAttribute("aria-pressed", String(name === choice));

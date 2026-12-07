@@ -15,7 +15,7 @@ ADR (`ADR-NNNN-slug.md`). Numbers never change or get reused.
 | RFC-0007 | Full-window workspace, toolbar, press feedback and tree look | approved, implemented | Amends 005 (layout, heading wording) and 006 (ripple). Tree tools come in a later RFC |
 | RFC-0008 | Material 3 theme with reactive elements | approved, implemented | Replaces the aurora look (RFC-0006); file button moves into the input panel |
 | RFC-0009 | Graph view of JSON | approved, implemented | Tree / Graph switch in the Show tree result; first 20 children per box, then "+ N more" |
-| RFC-0010 | Tree tools: expand/collapse all, search, path | draft | Bar above the tree; Expand all capped at 5,000 rows; whole-document search; JSONPath with copy |
+| RFC-0010 | Tree tools: expand/collapse all, search, path | approved, built | Implemented as amended during the build (spec 014, hand-tested 2026-12-07): copy confirmed on the button; first 5,000 rows on Expand all; match is the active row; 0.5 s target covers the count; amends 013 |
 | RFC-0011 | Rename the app to JSON Studio | approved, implemented | GitHub issue #2. Tab, header, README, PROJECT.md; extends 007 |
 | RFC-0012 | Full screen for Input and Result panels; input line numbers | approved, implemented | GitHub issue #1. Fills window below toolbar, Esc closes; no wrap in input; extends 007 |
 | RFC-0013 | Compact layout: one top bar, smaller controls, thinner panels | approved, built | Mouse controls ~34 px, touch keeps 44 px; code text unchanged; amends 007, 008 |

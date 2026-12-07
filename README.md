@@ -17,6 +17,7 @@ Your JSON never leaves your device. The check runs in your browser, using WebAss
 - **Layout:** one toolbar holds every action; the button to open a file sits in the input panel, next to its heading. On a wide screen the input and the result sit side by side and fill the window; long results scroll inside the result panel. On a phone they stack, input first. Every result appears in one result panel, and a new action replaces the old result.
 - **Feedback:** the button you pressed shows a busy mark while it works, then stays highlighted, and the result heading names it (for example "Result · Show tree"). A short note at the bottom of the screen repeats the result for about 4 seconds (not for a drawn tree).
 - **Graph:** after Show tree, switch to Graph to see the same JSON as boxes joined by lines, left to right. Each box lists its first 20 items, with "+ N more" for the rest; the first picture opens two levels, up to 100 boxes. Drag to move, and use +, − and Fit or Ctrl+wheel to zoom.
+- **Tree tools:** a bar above the tree. Search keys and values across the whole file (plain text, any case, from 2 characters): it shows "n of m", Enter and Shift+Enter step through matches, and matching text is marked. Expand all opens the first 5,000 rows; Collapse all closes everything. Choose a row to see its path, such as `$.users[3].name`, and copy it.
 - **Tree look:** arrows show which rows open, faint lines mark each level, and keys, text, numbers, true/false and null each have their own colour.
 - **Light and dark:** the page follows your computer's setting until you choose Light or Dark on the page. It is dark by default.
 - **Look:** Google Material style in Google blue, with the Roboto font served from this site. Buttons carry icons, light up on hover and press, and show a ripple where you press. Panels lift a little on hover. If your computer asks for less motion, the ripple stops.
@@ -112,6 +113,8 @@ This project uses GroundWork specs (a spec-first process). The product and desig
 - `specs/008-material-theme/` — the spec, plan, tasks and test cases for the Material theme
 - `DECISIONS/RFC-0009-graph-view.md` — decision for the graph view
 - `specs/009-graph-view/` — the spec, plan, tasks and test cases for the graph view
+- `DECISIONS/RFC-0010-tree-tools.md` — decision for the tree tools (search, expand, path)
+- `specs/014-tree-tools/` — the spec, plan, tasks and test cases for the tree tools
 
 ## Limits (version 1)
 
@@ -119,6 +122,7 @@ This project uses GroundWork specs (a spec-first process). The product and desig
 - Files over 100 MB are refused.
 - Formatting or minifying output over 5 MB is download only, not shown on the page.
 - The tree is shown for valid input of up to 5 MB only, and only for the rows on screen.
+- Expand all opens at most 5,000 rows. Going to a search match inside a list of tens of thousands of items takes a few seconds, as opening that list by hand does.
 
 ## License
 

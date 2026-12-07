@@ -104,6 +104,13 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
   next Show tree; value colours and cutting are shared with `tree.js`.
 - Show tree: the page validates the input again, then calls `tree_json` only for valid input of up to 5 MB. Other results
   go to the result panel as the validator's message.
+- Tree tools (`tree-tools.js`, spec 014): a bar above the tree (hidden in the graph) with search, Expand all, Collapse
+  all and a path line with Copy. Show tree hands it the four core calls for the same bytes. `tree.js` calls its hooks:
+  `onRows` after rows are added (to mark matches with `<mark>`), `onChoose` on a row's focus (to show the path). Search
+  waits 300 ms after typing, shows "n of m" at once, then opens the way to the match on the next frame, so a list of
+  tens of thousands of rows does not hold back the count. The match becomes the active row; focus stays in the box.
+  Expand all draws the core's first 5,000 rows, each container among them open. The path line keeps its space while
+  hidden, so it never moves a row under the pointer. Copy uses `navigator.clipboard`; if refused, the path is selected.
 - App icons (spec 013 FR-15): `src/pages/icons/` holds the user's icon set (tab SVG, ICO, 16/32/48 px PNG, 180 px Apple
   icon, 192 and 512 px icons), linked from `index.html` with `manifest.webmanifest`; the originals and store art are in
   `files/json-studio-icons/`.
@@ -145,6 +152,11 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
   each time the user opens a row, so only the rows on screen are built in JavaScript.
   `tree_children_json` takes the same bytes and a list of row indexes (spec 009) and returns `parts`, the direct
   children of each, from one scan of the input; refusals are the same as `tree_json`. The graph uses it once per level.
+  The tree tools (spec 014) add four calls, each one scan, with `tree_json`'s refusals: `tree_search_json(bytes, query)`
+  returns `matches`, a `Uint32Array` of the rows whose key or scalar text contains the query (plain text, lower case
+  compared); `tree_reveal_json(bytes, index)` returns `ancestors` (from the top) and `parts`, each ancestor's children;
+  `tree_first_json(bytes, limit)` returns the first `rows` in document order and `more`; `tree_path_json(bytes, index)`
+  returns `path`, such as `$.users[3]['first name']`.
 - No other component boundary: there is one repository and no server.
 
 ## Cross-cutting concerns
@@ -163,6 +175,6 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
 - Material look tests, with screenshots into `test-results/material/`: `npx playwright test material`
 - Graph tests, with screenshots into `test-results/graph/`: `npx playwright test graph`
 - Speed and memory check (run by hand): `cargo test --release --test perf -- --ignored --nocapture`
-- Browser speed check (run by hand, with the page served): `node tests/perf/browser_format.mjs [format|minify]`
+- Browser speed check (run by hand, with the page served): `node tests/perf/browser_format.mjs [format|minify|tree-tools]`
 
 The core, the wrapper and the browser tests were run in this repo; see the feature's evals.

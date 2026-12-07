@@ -8,12 +8,14 @@ mod minify;
 mod report;
 mod scanner;
 mod tree;
+mod tree_tools;
 
 pub use format::{format, Formatted, Indent};
 pub use minify::minify;
 pub use report::{RepeatedKey, Report};
 pub use scanner::{Row, RowKind};
 pub use tree::{tree, tree_part, tree_parts, Tree, MAX_TREE_BYTES};
+pub use tree_tools::{tree_first, tree_path, tree_reveal, tree_search, FirstRows, Reveal};
 
 /// Largest input that is read at all: 100 MB, taken as 100 × 1024 × 1024 bytes.
 pub const MAX_INPUT_BYTES: usize = 100 * 1024 * 1024;
@@ -107,5 +109,7 @@ mod tests_limit;
 mod tests_minify;
 #[cfg(test)]
 mod tests_tree;
+#[cfg(test)]
+mod tests_tree_tools;
 #[cfg(test)]
 mod tests_utf8;

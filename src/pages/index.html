@@ -199,6 +199,73 @@
           <a id="download-link" class="button-link" hidden>Download file</a>
         </div>
 
+        <!-- Tree tools: search, Expand all, Collapse all and the chosen row's path (spec 014). -->
+        <div id="tree-tools" class="tree-tools" hidden>
+          <div class="tree-tools-bar">
+            <div class="tree-search">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6" />
+                <path d="M15.5 15.5L20 20" />
+              </svg>
+              <input
+                type="search"
+                id="tree-search"
+                aria-label="Search tree"
+                placeholder="Search keys and values"
+                spellcheck="false"
+                autocomplete="off"
+              />
+              <span id="tree-search-status" class="tree-search-status" aria-live="polite"></span>
+              <button
+                type="button"
+                id="tree-previous"
+                class="icon-button"
+                aria-label="Previous match"
+                title="Previous match"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 15l6-6 6 6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="tree-next"
+                class="icon-button"
+                aria-label="Next match"
+                title="Next match"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+            <button type="button" class="button-secondary" id="tree-expand">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 9l4-4 4 4M8 15l4 4 4-4" /></svg
+              >Expand all
+            </button>
+            <button type="button" class="button-secondary" id="tree-collapse">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5l4 4 4-4M8 19l4-4 4 4" /></svg
+              >Collapse all
+            </button>
+          </div>
+          <p id="tree-note" class="tree-note" hidden>
+            The first 5,000 rows are shown; the rest stay closed.
+          </p>
+          <div id="tree-path" class="tree-path" hidden>
+            <code id="tree-path-text" class="tree-path-text"></code>
+            <button type="button" class="button-secondary" id="tree-copy">
+              <svg class="icon icon-copy" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15V6a2 2 0 0 1 2-2h8" /></svg
+              ><svg class="icon icon-done" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+              ><span id="tree-copy-label">Copy path</span>
+            </button>
+            <span id="tree-copy-status" class="visually-hidden" aria-live="polite"></span>
+          </div>
+        </div>
         <ul id="tree-view" class="tree" role="tree" aria-label="JSON tree"></ul>
         <div
           id="graph-view"
