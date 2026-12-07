@@ -1,7 +1,7 @@
 ---
 id: 011-panel-full-screen
 spec: spec.md
-spec_version: c798ce35da737c1edf4bdce680638b9f0d693c4bc73bc4b6831dd8d7607fc7c8
+spec_version: 05831357be037619f3e710e6efbedd967716c07ede520d32544491884ccb5bdb
 plan: plan.md
 created: 2026-12-07
 ---

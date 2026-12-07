@@ -1,7 +1,7 @@
 ---
 id: 010-app-name
 spec: spec.md
-spec_version: 79e3dba4f201c942ed4fa02a6caad5429b1432b3f541e29c586978a7f523fc6b
+spec_version: 81c9c502636b808c53db58fe02ba68160a58fbdd4a86119e9da228b62cca167d
 created: 2026-12-07
 ---
 
@@ -11,7 +11,7 @@ created: 2026-12-07
 Change the name text in place; no code logic changes. The page's `<title>` and the title-bar heading carry the new name (FR-1, FR-2). The README heading and PROJECT.md heading name the product (FR-4). Nothing else in the markup is touched (FR-3).
 
 ## 2. Affected modules and files
-- `src/pages/index.html` (pages): the `<title>` element and the text after the braces icon in the `<h1>` (FR-1, FR-2).
+- `src/pages/index.html` (pages): the `<title>` element and the `<h1>`, now the app logo named "JSON Studio" since spec 013 FR-15 (FR-1, FR-2).
 - `tests/browser/smoke.spec.ts` (browser tests): looks for the heading by its new name (FR-2).
 - `tests/browser/name.spec.ts` (browser tests, new): checks the tab title, the heading, the absence of the old name and the unchanged intro line (FR-1 to FR-3).
 - `README.md`, `PROJECT.md` (repo root docs): the top heading names "JSON Studio" (FR-4).

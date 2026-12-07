@@ -1,7 +1,7 @@
 ---
 id: 009-graph-view
 spec: spec.md
-spec_version: 168704ff4edc846563489a37834187fc367654362413314fbbd3c0d40735a3ee
+spec_version: 718acc669dd20844418e3a2f023f3d5578f5e765c21027a7c0bd55caaaa86df9
 plan: plan.md
 created: 2026-12-04
 ---

@@ -10,9 +10,11 @@ test("AC-1: the 10,000-record sample opens as Valid with 10,000 items", async ({
   await page.goto("/");
   await page.locator("#file-input").setInputFiles(sample);
   await page.getByRole("button", { name: "Check JSON" }).click();
-  await expect(page.locator("#result")).toContainText("Valid");
-  await expect(page.locator("#result")).toContainText("Top-level items: 10000");
-  await expect(page.locator("#result")).toContainText("MB");
+  // The verdict now shows in the status bar (spec 013 FR-9, FR-11).
+  await expect(page.locator(".status-verdict")).toHaveText("Valid JSON");
+  // The count is grouped like the status bar's numbers, and the size moved there (spec 013 FR-9, FR-11).
+  await expect(page.locator("#result")).toHaveText("Top-level items: 10,000");
+  await expect(page.locator(".status-counts")).toContainText("MB");
 });
 
 test("AC-5: a file one byte over 100 MB is refused and not read", async ({ page }) => {
@@ -57,7 +59,8 @@ test("spec §7: a file that cannot be read shows a message and can be replaced",
   );
   await page.locator("#file-input").setInputFiles(sample);
   await page.getByRole("button", { name: "Check JSON" }).click();
-  await expect(page.locator("#result")).toContainText("Valid");
+  // The verdict now shows in the status bar (spec 013 FR-9, FR-11).
+  await expect(page.locator(".status-verdict")).toHaveText("Valid JSON");
 });
 
 test("AC-14: an opened file of 5 MB or less shows its text in the input box", async ({ page }) => {

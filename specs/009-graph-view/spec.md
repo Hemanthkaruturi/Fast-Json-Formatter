@@ -75,3 +75,7 @@ The visitors of spec 005 §2, on phone, laptop and wide screens, in light and da
 
 ## 9. Out of scope
 As RFC-0009 §9.
+
+## Changes
+- 2026-12-07: Amended by 012-compact-layout (RFC-0013). FR-1: the Tree / Graph switch moves from above the tree into the Result panel heading row (spec 012 FR-6); zoom buttons get the compact sizes (spec 012 FR-8). Re-approval needed.
+- 2026-12-07: Amended by 013-quiet-pro-look (RFC-0014). FR-9: the zoom controls become one group in the bottom-right corner with a zoom percentage (spec 013 FR-8). Re-approval needed.

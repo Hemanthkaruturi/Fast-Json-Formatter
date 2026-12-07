@@ -2,14 +2,33 @@
 // to the top of the window and lets the panel cover the rest; the same button or Esc puts it back. Only
 // the panel's box changes, never its content, so text, cursor, scroll, tree and graph stay as they were.
 // The change grows from the panel's own place in 250 ms, or at once when less motion is asked for.
+// While full, the panel's heading row hides and its Tree / Graph switch and exit button sit in the bar
+// (spec 013 FR-7); they are moved, not copied, so their listeners and state go with them.
 
 const DURATION_MS = 250; // FR-4
 const EASING = "cubic-bezier(0.2, 0, 0, 1)"; // Material's standard easing, as the page's other motion
 const NAMES = { open: "Exit full screen", closed: "Full screen" };
 
 const toolbar = document.querySelector(".toolbar");
+const barSlot = document.getElementById("bar-panel-tools");
 const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-let current = null; // { panel, button } while a panel is full screen
+let current = null; // { panel, button, moved } while a panel is full screen
+
+/** Moves the heading's switch (if any) and `button` into the bar; returns how to put them back. */
+function moveToBar(panel, button) {
+  const parts = [panel.querySelector(".panel-head .view-switch"), button].filter(Boolean);
+  const places = parts.map((part) => ({
+    part,
+    parent: part.parentElement,
+    next: part.nextSibling,
+  }));
+  barSlot.append(...parts);
+  return places;
+}
+
+function moveBack(places) {
+  for (const { part, parent, next } of places) parent.insertBefore(part, next);
+}
 
 /** Plays the panel's move from box `from` to where it now is, as one transform (first, last, invert). */
 function animateFrom(panel, from, onEnd) {
@@ -51,19 +70,21 @@ function open(panel, button) {
   panel.classList.remove("is-leaving");
   document.body.classList.add("is-full");
   panel.classList.add("is-full");
+  const moved = moveToBar(panel, button);
   placeBelowToolbar();
   label(button, NAMES.open);
-  current = { panel, button };
+  current = { panel, button, moved };
   button.focus({ preventScroll: true });
   animateFrom(panel, from, () => {});
 }
 
 function close() {
-  const { panel, button } = current;
+  const { panel, button, moved } = current;
   current = null;
   const from = panel.getBoundingClientRect();
   document.body.classList.remove("is-full");
   panel.classList.remove("is-full");
+  moveBack(moved);
   // Stays above the other panel while it shrinks back.
   panel.classList.add("is-leaving");
   label(button, NAMES.closed);

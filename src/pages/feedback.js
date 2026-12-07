@@ -1,16 +1,10 @@
 // Press feedback (specs 007 and 008): the busy mark while an action runs, the current-action mark
-// after it, the result heading that names the action, the snackbar that repeats the result's first
-// line, and the ripple on a pointer press. Only button names and the page's own result message are
-// written; input text is never logged or stored.
-
-const SNACKBAR_MS = 4000; // spec 008 FR-8: shown for 3.5 to 4.5 seconds
+// after it, the result heading that names the action, and the ripple on a pointer press. There is no
+// snackbar (spec 013 FR-12). Only button names are written; input text is never logged or stored.
 
 const heading = document.getElementById("result-heading");
-const result = document.getElementById("result");
-const snackbar = document.getElementById("snackbar");
 const actionButtons = document.querySelectorAll(".actions > button, .format-group > button");
 const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-let snackbarTimer = null;
 
 /** Resolves after the browser has painted, so a mark set before it is on screen (spec 007 FR-7). */
 function afterPaint() {
@@ -19,8 +13,7 @@ function afterPaint() {
 
 /**
  * Runs one action for `button`: busy mark first, then the work, then the button becomes the current
- * action, the heading names it and the snackbar repeats the result. The busy mark is cleared even if
- * the work fails.
+ * action and the heading names it. The busy mark is cleared even if the work fails.
  */
 export async function runAction(button, work) {
   button.setAttribute("aria-busy", "true");
@@ -32,7 +25,6 @@ export async function runAction(button, work) {
     button.removeAttribute("aria-busy");
     button.classList.remove("is-busy");
     markCurrent(button);
-    showSnackbar(result.firstElementChild?.textContent ?? "");
   }
 }
 
@@ -53,17 +45,6 @@ function markCurrent(button) {
 /** Opening a file starts over: no current action and the plain heading (spec 007 FR-6, FR-9). */
 export function resetCurrent() {
   markCurrent(null);
-}
-
-/** Shows `text` for a few seconds; an empty text (a drawn tree) shows nothing (spec 008 FR-8). */
-function showSnackbar(text) {
-  clearTimeout(snackbarTimer);
-  snackbar.classList.remove("is-shown");
-  if (!text) return;
-  snackbar.textContent = text;
-  void snackbar.offsetWidth; // restarts the slide when one snackbar replaces another
-  snackbar.classList.add("is-shown");
-  snackbarTimer = setTimeout(() => snackbar.classList.remove("is-shown"), SNACKBAR_MS);
 }
 
 /** A ripple from the press point on every button, segment and the file button (spec 008 FR-7). */

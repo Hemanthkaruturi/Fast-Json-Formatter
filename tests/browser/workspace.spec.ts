@@ -44,30 +44,24 @@ async function showTree(page: Page, text: string) {
   await page.getByRole("treeitem").first().click();
 }
 
-test("E1 (AC-1, FR-1, FR-2): slim title bar, then the toolbar in order", async ({ page }) => {
+// Spec 012 FR-1 merged the title bar into the toolbar: the name now leads it.
+test("E1 (AC-1, FR-1, FR-2): the name, then the toolbar in order", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  const header = await box(page, "header");
-  expect(header.height).toBeLessThanOrEqual(72);
-  const toolbar = await box(page, ".toolbar");
-  expect(toolbar.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+  expect(await page.locator(".toolbar").evaluate((bar) => bar.firstElementChild?.tagName)).toBe(
+    "H1",
+  );
   const order = await page
     .locator(".toolbar")
-    .evaluate((bar) =>
-      Array.from(bar.querySelectorAll("button, input")).map(
-        (el) => el.id || (el as HTMLInputElement).value,
-      ),
-    );
+    .evaluate((bar) => Array.from(bar.querySelectorAll("button, select")).map((el) => el.id));
+  // The indent menu and the one theme button replace the switches (spec 013 FR-4, FR-5).
   expect(order).toEqual([
     "check-button",
     "format-button",
-    "2",
-    "4",
-    "tab",
+    "indent",
     "minify-button",
     "tree-button",
-    "theme-light",
-    "theme-dark",
+    "theme-toggle",
   ]);
 });
 
@@ -97,9 +91,12 @@ test("E3 (AC-3, FR-3, FR-4): panels fill the window and a big tree scrolls insid
     await page.getByRole("button", { name: "Show tree" }).click();
     await page.getByRole("treeitem").first().click();
     await expect(page.getByRole("treeitem")).toHaveCount(10001);
+    // The panels reach the one-line footer at the window's bottom (spec 012 FR-3).
+    const footer = await box(page, "footer");
+    expect(height - (footer.y + footer.height), `${width}`).toBeLessThanOrEqual(12);
     for (const card of await page.locator(".card").all()) {
       const b = await card.boundingBox();
-      expect(height - ((b?.y ?? 0) + (b?.height ?? 0)), `${width}`).toBeLessThanOrEqual(24);
+      expect(footer.y - ((b?.y ?? 0) + (b?.height ?? 0)), `${width}`).toBeLessThanOrEqual(12);
     }
     const page_ = await page.evaluate(() => ({
       scroll: document.documentElement.scrollHeight,
@@ -133,7 +130,11 @@ test("E5 (AC-5, FR-5): phone layout stacks toolbar, input, result", async ({ pag
   const output = await box(page, "#output-panel");
   expect(toolbar.y).toBeLessThan(input.y);
   expect(input.y).toBeLessThan(output.y);
-  expect((await box(page, "#input-text")).height).toBeGreaterThanOrEqual(320);
+  // 20 rem (FR-5); a rem is 14.4 px since spec 013 FR-14.
+  const rem = await page.evaluate(() =>
+    parseFloat(getComputedStyle(document.documentElement).fontSize),
+  );
+  expect((await box(page, "#input-text")).height).toBeGreaterThanOrEqual(20 * rem);
   await showTree(page, '{"a": [1, 2, 3]}');
   expect((await box(page, "#output-panel")).height).toBeLessThanOrEqual(844 * 0.75 + 1);
 });
@@ -170,7 +171,8 @@ test("E7 (AC-7, FR-7): the busy mark is set before the work and removed after", 
     new MutationObserver(() => log.push("result")).observe(result, { childList: true });
   });
   await page.getByRole("button", { name: "Check JSON" }).click();
-  await expect(page.locator("#result")).toContainText("Valid");
+  // The verdict now shows in the status bar (spec 013 FR-9, FR-11).
+  await expect(page.locator(".status-verdict")).toHaveText("Valid JSON");
   const log = await page.evaluate(() => (window as unknown as { busyLog: string[] }).busyLog);
   const busy = log.indexOf("busy:true");
   expect(busy).toBeGreaterThanOrEqual(0);
@@ -259,22 +261,28 @@ test("E12 (AC-12, NFR-1): new colours meet the contrast rule in both themes", as
   }
 });
 
-test("E13 (AC-13, NFR-2): sizes hold and nothing scrolls sideways", async ({ page }) => {
-  for (const width of [390, 1280, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const s = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-      font: parseFloat(getComputedStyle(document.body).fontSize),
-      heights: Array.from(document.querySelectorAll(".toolbar button, .toolbar .file-label")).map(
-        (el) => el.getBoundingClientRect().height,
-      ),
-    }));
-    expect(s.scroll, `${width}`).toBe(s.client);
-    expect(s.font).toBeGreaterThanOrEqual(16);
-    for (const h of s.heights) expect(h, `${width}`).toBeGreaterThanOrEqual(44);
-  }
+// 44-pixel controls are a touch-screen rule since spec 012 FR-4; a mouse gets compact sizes.
+test.describe("touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("E13 (AC-13, NFR-2): sizes hold and nothing scrolls sideways", async ({ page }) => {
+    for (const width of [390, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const s = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+        font: parseFloat(getComputedStyle(document.body).fontSize),
+        heights: Array.from(document.querySelectorAll(".toolbar button, .toolbar .file-label")).map(
+          (el) => el.getBoundingClientRect().height,
+        ),
+      }));
+      expect(s.scroll, `${width}`).toBe(s.client);
+      // Body text is 14.4 px since spec 013 FR-14 (10% smaller); touch keeps 44 px.
+      expect(s.font).toBeGreaterThanOrEqual(14.4);
+      for (const h of s.heights) expect(h, `${width}`).toBeGreaterThanOrEqual(44);
+    }
+  });
 });
 
 test("E16 (guardrail): the heading never shows input text", async ({ page }) => {

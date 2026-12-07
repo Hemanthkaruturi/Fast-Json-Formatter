@@ -9,15 +9,14 @@ test("AC-9: every control can be reached with Tab and shows a focus outline", as
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Format JSON" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("radio", { name: "2 spaces" })).toBeFocused();
+  // The indent menu and the theme button replace the segmented switches (spec 013 FR-4, FR-5).
+  await expect(page.getByRole("combobox", { name: "Indent" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Minify JSON" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Show tree" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Light" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Dark" })).toBeFocused();
+  await expect(page.locator("#theme-toggle")).toBeFocused();
   // The file button sits in the input panel header since spec 008 FR-10.
   await page.keyboard.press("Tab");
   await expect(page.locator("#file-input")).toBeFocused();

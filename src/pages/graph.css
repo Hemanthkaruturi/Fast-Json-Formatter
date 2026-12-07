@@ -2,8 +2,7 @@
    and dots. Value colours are shared with the tree (tree.css). */
 
 .view-switch {
-  align-self: flex-start;
-  margin-bottom: 0.75rem;
+  flex: none; /* sits in the result heading row (spec 012 FR-6) */
 }
 .view-switch[hidden] {
   display: none; /* .segmented sets a display, which would beat the hidden attribute */
@@ -13,10 +12,10 @@
   position: relative;
   overflow: hidden;
   min-height: 20rem;
-  margin-top: 0.25rem;
+  margin: 0;
   background: var(--md-surface);
-  border: 1px solid var(--md-outline);
-  border-radius: 8px;
+  border: 0; /* flush in the panel (spec 013 FR-6) */
+  border-radius: 0;
   touch-action: none; /* a finger drag pans the picture, not the page (FR-9) */
   cursor: grab;
 }
@@ -28,7 +27,7 @@
 }
 .graph:focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: -3px; /* inside: the panel clips anything outside its edge */
 }
 
 .graph-world {
@@ -138,16 +137,30 @@
   outline-offset: 0;
 }
 
+/* The zoom group: one small neutral box in the bottom-right corner, its buttons plain (spec 013 FR-8). */
 .graph-controls {
   position: absolute;
-  top: 0.5rem;
   right: 0.5rem;
+  bottom: 0.5rem;
   z-index: 1;
   display: flex;
-  gap: 0.25rem;
+  align-items: center;
+  padding: 2px;
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--radius);
+  box-shadow: var(--elevation-1);
 }
 .graph-controls button {
   min-width: 44px;
-  padding: 0 0.9rem;
-  box-shadow: var(--elevation-1);
+  padding: 0 0.7rem;
+  color: var(--text);
+  background: transparent;
+}
+.graph-zoom-level {
+  min-width: 3.5em;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--text);
 }

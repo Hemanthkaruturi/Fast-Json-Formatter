@@ -1,7 +1,7 @@
 ---
 id: 011-panel-full-screen
 spec: spec.md
-spec_version: c798ce35da737c1edf4bdce680638b9f0d693c4bc73bc4b6831dd8d7607fc7c8
+spec_version: 05831357be037619f3e710e6efbedd967716c07ede520d32544491884ccb5bdb
 created: 2026-12-07
 ---
 
@@ -9,7 +9,7 @@ created: 2026-12-07
 
 ## 1. Approach
 Two small page scripts, no core change (RFC-0012 §7).
-- **Full screen** (`full-screen.js`): a button in each panel head toggles an `is-full` class on the panel and on `<body>` (FR-1, FR-2, FR-3). `body.is-full` pins the toolbar with `position: fixed; top: 0` and stops page scroll; the panel gets `position: fixed` from the toolbar's measured bottom edge (a CSS variable set on open and on window resize, spec §7) to the window's bottom, above everything else, so the title bar and the other panel are covered (FR-2, FR-6). The panel's content is never moved or re-drawn, only its box changes, so text, cursor, scroll, tree rows and the graph's transform stay (FR-5).
+- **Full screen** (`full-screen.js`): a button in each panel head toggles an `is-full` class on the panel and on `<body>` (FR-1, FR-2, FR-3). `body.is-full` pins the toolbar with `position: fixed; top: 0` and stops page scroll; the panel gets `position: fixed` from the toolbar's measured bottom edge (a CSS variable set on open and on window resize, spec §7) to the window's bottom, above everything else, so the title bar and the other panel are covered (FR-2, FR-6). The panel's content is never moved or re-drawn, only its box changes, so text, cursor, scroll, tree rows and the graph's transform stay (FR-5). Since spec 013 FR-7 the toolbar spans the full width, the panel sits edge to edge directly under it, its heading row is hidden, and the exit button (and, for Result, the Tree / Graph switch) is moved into the toolbar's `#bar-panel-tools` slot and back on close (see spec 013's plan).
 - **Animation** (FR-4): "first, last, invert, play": measure the panel box before and after the class change, then play a 250 ms Web Animations API transform from the old box to the new (reverse on close, the class removed when the animation ends). With `prefers-reduced-motion: reduce` no animation runs, matching `feedback.js`'s `lessMotion` check.
 - **Keys and focus** (FR-3, FR-7): one `keydown` listener on `document` closes on Esc; focus is put back on the panel's button after open and close. Button label, `title` and icon swap between "Full screen" and "Exit full screen".
 - **Line numbers** (`line-numbers.js`, FR-8 to FR-10, NFR-1): the textarea gets `wrap="off"` (FR-9) inside a wrapper with a gutter `div` on its left (`aria-hidden`, `user-select: none`). The line count is kept as a number: recounted with an `indexOf("\n")` loop on `input` events and whenever the page sets the text (a `setInputText` call replaces `input.value =` in `main.js`). Only the numbers in view are drawn: first = floor(scrollTop / line height), about one screen of numbers, shifted by the leftover scroll offset, re-drawn on `scroll` in `requestAnimationFrame`. The gutter width follows the digit count of the last line. Counting is done on the next frame's draw, never by reading layout during the input event, so a big paste does not force an early layout (NFR-1).

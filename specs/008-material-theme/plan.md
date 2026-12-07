@@ -1,7 +1,7 @@
 ---
 id: 008-material-theme
 spec: spec.md
-spec_version: 89080e26bc4dc1ea0c148752d6579445cb80e19394d48eab79cdc4c7af9965eb
+spec_version: 6b2e43ece46732a1d9a5bb09898890959cc36ad1c756b9bd0444264159ced6b2
 created: 2026-12-04
 ---
 
@@ -9,6 +9,7 @@ created: 2026-12-04
 
 ## 1. Approach
 A restyle in CSS plus small additions to the page script; no library (FR-1 to FR-9, RFC-0008 §7). The core is untouched.
+Since spec 013 (see its plan): the filled and tonal buttons, the segmented indent and theme switches, the current-action ring and the snackbar below are replaced or removed; the tokens, elevation, state layers, ripple and Roboto remain as planned here.
 - **Colours (FR-1, FR-11):** `theme.css` is rewritten with Material role tokens (`--md-primary`, `--md-on-primary`, `--md-secondary-container`, `--md-surface`, `--md-surface-container`, `--md-on-surface`, `--md-on-surface-variant`, `--md-outline-variant`, `--md-outline` (text-box borders, spec Changes 2026-12-04), `--md-inverse-surface`, `--md-inverse-on-surface`, plus error and success roles) for light and dark, in the same three theme blocks as today (computer light, user light, default dark), so the switch logic is untouched. The older token names used across the stylesheets (`--text`, `--muted`, `--field`, `--focus`, tree colours, `--current`) are kept and pointed at Material roles, so existing rules keep working and only the values change.
 - **Font (FR-2, NFR-2):** Roboto variable, Latin subset, one `.woff2` from the dev dependency `@fontsource-variable/roboto`, copied to `src/pages/fonts/` with its licence; the Inter file and `@fontsource-variable/inter` are removed. `@font-face` and the preload switch to Roboto.
 - **Buttons and icons (FR-3, FR-4):** filled (`.button-primary`), tonal (`.button-secondary`) and outlined (`.file-label`) styles in `style.css`, all pills of 44 px. Icons are inline SVG in `index.html`, our own simple drawings on Material's 24-pixel grid (check, format, compress, tree, upload, and a check mark for the chosen segment), `aria-hidden="true"`, 18 px, coloured with `currentColor`. Inline drawings need no request and no licence (NFR-2). Segmented controls get the text-field outline border (FR-4) and a check icon shown only on the chosen part, by CSS.

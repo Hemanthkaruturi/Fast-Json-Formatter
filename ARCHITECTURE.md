@@ -47,32 +47,44 @@ Large files: the core must process the input in chunks, not hold extra copies in
 Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the file size). This is a decision by the agent (user said "you decide"); confirm it when the spec is written.
 
 ## Page layout (spec 005, RFC-0005)
-- Layout (spec 007): a slim title bar, then one toolbar (`role="toolbar"`) with the four actions, the indent choice and the
-  light/dark switch; the file picker sits in the input panel's header (spec 008). From 62 rem wide (about 992 px) the input and result panels sit side by side at
+- Layout (spec 007, compact since spec 012, quiet since spec 013): one top bar (`role="toolbar"`) led by the app logo (an
+  inline SVG of the icon and wordmark, named "JSON Studio"), then thin dividers, the four actions, the indent menu and
+  one theme button; the footer is a status bar. `html` is set to 90% font size, so a rem is 14.4 px. With a mouse
+  (`pointer: fine`) controls are 31 px high with 13 px labels; touch keeps 44 px; the file picker sits in the input panel's header (spec 008). From 62 rem wide (about 992 px) the input and result panels sit side by side at
   full width and, when the window is at least 700 px high, fill it exactly (`body` is a `100dvh` flex column); long
   results scroll inside the result panel. Shorter windows give panels a 420 px minimum and the page scrolls. Below 62 rem
   the toolbar wraps and the panels stack, input first; the result panel is at most 75% of the window high. The file
   picker's input is visually hidden: its label is the visible pill, and the chosen file's name shows by the Input heading.
 - Press feedback (`feedback.js`): every action runs through `runAction`, which sets `aria-busy` and a CSS spinner, waits
   two animation frames so the mark is painted before the blocking wasm call, then marks the button `aria-current` and
-  sets the heading to "Result · <button name>", then shows the result's first line in the snackbar (`#snackbar`,
-  `aria-hidden`, 4 s; nothing for a drawn tree). Opening a file resets the mark and heading. A `pointerdown` ripple is
+  sets the heading to "Result · <button name>". Opening a file resets the mark and heading. There is no snackbar
+  (spec 013 FR-12). A `pointerdown` ripple is
   added to every button, segment and the file button unless reduced motion is asked for.
 - Tree look (`tree.css`): CSS arrows on rows with `aria-expanded`, guide lines as a repeating gradient sized by `--depth`,
   and one colour per value type; `tree.js` adds `value-<type>` classes (true/false and null are told apart by text, as
   the core calls them all "literal").
-- One result panel: every action clears it and writes its own result there. It holds the validator's message, the formatted
-  or minified text with its download, or the tree.
-- Look (spec 008, replacing spec 006's glass): Material 3 role tokens (`--md-*` in `theme.css`, seed #1A73E8) on plain
-  surfaces; cards and the toolbar have no border, only elevation 1 rising to 2 on hover. Text boxes use Material's text-field outline.
-- Buttons: all are pills of one height (44 px) with an 18 px inline SVG icon (our own, `aria-hidden`). Check JSON is
-  filled, the other actions tonal, the file button outlined. The indent choice and the light/dark switch are segmented
-  buttons; the chosen part is filled and shows a check. Hover, focus and press show a state layer (`::before`).
-- Styles are split in five files: `theme.css` (colour tokens), `style.css` (surfaces, controls, snackbar), `layout.css` (title bar,
-  toolbar, panel sizing), `tree.css` (tree look), `motion.css` (keyframes and transitions). Colours: CSS custom properties; the default set is dark; a `prefers-color-scheme: light`
+- One result panel: every action clears it and writes its own result there. A success shows only its output (the
+  formatted or minified text with its download, or the tree); Check JSON on valid input shows one plain line
+  "Top-level items: N" and any repeated-key warnings. Errors and refusals keep the coloured message box.
+- Status bar (`status-bar.js`, spec 013): the footer's left side shows the last action's verdict, then "N lines · size";
+  the right side a lock and "Stays on this device". The count comes from the `lines` event that `line-numbers.js`
+  sends; the size is the UTF-8 length (`size.js` formats it), taken as the length while the text is known to be ASCII
+  (a deletion, new line or typed ASCII keeps it so), else scanned, after a 300 ms pause above 10 M characters. Typing
+  clears the verdict. A file over 5 MB that the box does not hold shows as its name and size.
+- Look (spec 008, replacing spec 006's glass; quiet since spec 013): Material 3 role tokens (`--md-*` in `theme.css`,
+  seed #1A73E8) on plain surfaces; cards and the toolbar have no border, only elevation 1 rising to 2 on hover. Panels
+  are flat: a 1 px line under the heading, the text boxes, tree and graph flush below it. A focused text box shows no
+  outline; its heading line turns 2 px primary instead. Code text has a whole-pixel line height so the line numbers'
+  row math matches Chrome's rows.
+- Buttons: one height, 6 px corners, an inline SVG icon (our own, `aria-hidden`). The four actions are plain; the last
+  used one has a 12% primary tint and primary text. The file button is outlined. The indent choice is a native
+  `<select>` named "Indent"; the theme is one icon button ("Switch to light/dark theme") whose choice is saved as
+  before; Tree / Graph is a segmented switch. Hover, focus and press show a state layer (`::before`).
+- Styles are split in these files: `theme.css` (colour tokens), `style.css` (surfaces, controls), `layout.css` (top bar,
+  status bar, panel sizing, compact mouse sizes), `graph.css` (graph look), `tree.css` (tree look), `motion.css` (keyframes and transitions). Colours: CSS custom properties; the default set is dark; a `prefers-color-scheme: light`
   block replaces them when the computer reports light, and the user's switch choice overrides both.
-- Motion: CSS only, moving `transform`, `opacity` and shadows. Results fade in, the snackbar slides up and presses
-  ripple; under `prefers-reduced-motion: reduce` the ripple and slide stop, fades and hover stay. Only the first 50 tree rows animate. `main.js` replays
+- Motion: CSS only, moving `transform`, `opacity` and shadows. Results fade in and presses ripple; under
+  `prefers-reduced-motion: reduce` the ripple stops, fades and hover stay. Only the first 50 tree rows animate. `main.js` replays
   the result fade on each new result. Browser tests run with reduced motion by default, since Playwright clicks only
   still elements; `aurora.spec.ts` and `material.spec.ts` turn motion on to test it.
 - Line numbers (`line-numbers.js`, spec 011): the input box does not wrap, so a row's number follows from its scroll
@@ -80,16 +92,21 @@ Memory: peak memory stays under 500 MB for a 100 MB input (about 5 times the fil
   counted with an `indexOf` loop on each input event; drawing waits for the next frame so a big paste does not force
   an early layout. Page code that replaces the text calls `setInputText`. While a line is over 1 MB the box wraps
   (Chrome lays out a multi-MB unwrapped line too slowly), and each line's first row is worked out from its length.
-- Full screen (`full-screen.js`, spec 011): a button in each panel head adds `is-full` to the panel and the body; CSS
-  pins the toolbar at the window's top and fixes the panel below it. Only the panel's box changes, so content state
+- Full screen (`full-screen.js`, spec 011, one bar since spec 013): a button in each panel head adds `is-full` to the
+  panel and the body; CSS pins the toolbar across the window's top and fixes the panel edge to edge below it. The
+  panel heading is hidden; its full-screen button and (Result) the Tree / Graph switch are moved into the bar's
+  `#bar-panel-tools` slot and moved back on close. Only the panel's box changes, so content state
   is kept. A 250 ms transform plays from the old box to the new (skipped with reduced motion); Esc closes.
 - Graph (`graph.js`, `graph-view.js`, `graph.css`, spec 009): after a tree is drawn, a Tree / Graph switch shows the
   same rows as absolutely placed boxes in one "world" element, with SVG curves for links, moved and scaled by one CSS
-  transform (drag, +/−/Fit, Ctrl+wheel, arrow keys). Columns by depth; each box is level with its first open child. A box
+  transform (drag, a bottom-right zoom group of −, zoom %, + and Fit, Ctrl+wheel, arrow keys). Columns by depth; each box is level with its first open child. A box
   lists 20 children per page; the first picture opens two levels up to 100 boxes. Children are kept in memory until the
   next Show tree; value colours and cutting are shared with `tree.js`.
 - Show tree: the page validates the input again, then calls `tree_json` only for valid input of up to 5 MB. Other results
   go to the result panel as the validator's message.
+- App icons (spec 013 FR-15): `src/pages/icons/` holds the user's icon set (tab SVG, ICO, 16/32/48 px PNG, 180 px Apple
+  icon, 192 and 512 px icons), linked from `index.html` with `manifest.webmanifest`; the originals and store art are in
+  `files/json-studio-icons/`.
 - No outside fonts, icons, styles or scripts. The Roboto font (Latin, variable weight, about 43 KB) is served from
   `src/pages/fonts/` with its licence `OFL.txt`; it was copied from the dev dependency `@fontsource-variable/roboto`. The
   system font is the fallback.

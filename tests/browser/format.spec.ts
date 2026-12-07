@@ -13,17 +13,17 @@ const outputBox = (page: Page) => page.getByLabel("Formatted JSON");
 
 test("E14 (AC-1): the default indent is 2 spaces and the output is indented", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("radio", { name: "2 spaces" })).toBeChecked();
+  await expect(page.getByRole("combobox", { name: "Indent" })).toHaveValue("2");
   await formatText(page, '{"a":1}');
   await expect(outputBox(page)).toHaveValue('{\n  "a": 1\n}');
 });
 
 test("E15 (AC-2): 4 spaces and tab are used when chosen", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("radio", { name: "4 spaces" }).check();
+  await page.getByRole("combobox", { name: "Indent" }).selectOption({ label: "4 spaces" });
   await formatText(page, '{"a":1}');
   await expect(outputBox(page)).toHaveValue('{\n    "a": 1\n}');
-  await page.getByRole("radio", { name: "Tab" }).check();
+  await page.getByRole("combobox", { name: "Indent" }).selectOption({ label: "Tab" });
   await page.getByRole("button", { name: "Format JSON" }).click();
   await expect(outputBox(page)).toHaveValue('{\n\t"a": 1\n}');
 });
@@ -122,9 +122,11 @@ test("E27 (AC-12): the whole format path works from the keyboard, with a visible
 }) => {
   await page.goto("/");
   await page.getByLabel("Paste JSON").fill('{"a":1}');
-  await page.getByRole("radio", { name: "2 spaces" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("radio", { name: "4 spaces" })).toBeChecked();
+  // The indent is a menu since spec 013 FR-4; an arrow key moves its choice without opening it.
+  const menu = page.getByRole("combobox", { name: "Indent" });
+  await menu.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(menu).toHaveValue("4");
   await page.keyboard.press("Shift+Tab");
   await expect(page.getByRole("button", { name: "Format JSON" })).toBeFocused();
   const focusVisible = await page.evaluate(() => document.activeElement?.matches(":focus-visible"));

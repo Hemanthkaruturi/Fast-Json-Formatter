@@ -18,3 +18,5 @@ ADR (`ADR-NNNN-slug.md`). Numbers never change or get reused.
 | RFC-0010 | Tree tools: expand/collapse all, search, path | draft | Bar above the tree; Expand all capped at 5,000 rows; whole-document search; JSONPath with copy |
 | RFC-0011 | Rename the app to JSON Studio | approved, implemented | GitHub issue #2. Tab, header, README, PROJECT.md; extends 007 |
 | RFC-0012 | Full screen for Input and Result panels; input line numbers | approved, implemented | GitHub issue #1. Fills window below toolbar, Esc closes; no wrap in input; extends 007 |
+| RFC-0013 | Compact layout: one top bar, smaller controls, thinner panels | approved, built | Mouse controls ~34 px, touch keeps 44 px; code text unchanged; amends 007, 008 |
+| RFC-0014 | Quiet pro look: one accent, flat panels, one-bar full screen, status bar, app icons | approved, built | Implemented as proposed (spec 013, hand-tested 2026-12-07); amends 007, 008, 009, 010, 011, 012 |

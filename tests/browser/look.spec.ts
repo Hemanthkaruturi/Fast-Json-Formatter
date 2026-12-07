@@ -124,8 +124,9 @@ test("E4 (AC-3, FR-2): Format then Minify shows only the newer result", async ({
   await expect(page.getByLabel("Minified JSON")).toHaveValue(
     '{"name":"Ada","tags":["x","y"],"score":1.0}',
   );
-  await expect(page.locator("#result")).toContainText("Minified.");
-  await expect(page.locator("#result")).not.toContainText("Valid.");
+  // A success shows no message any more (spec 013 FR-11): only the newer output.
+  await expect(page.locator("#result")).toBeEmpty();
+  await expect(page.getByLabel("Formatted JSON")).toHaveCount(0);
 });
 
 test("E5 (AC-4, FR-3, FR-4): no tree until Show tree, then one closed row", async ({ page }) => {
@@ -195,11 +196,10 @@ test("E10 (AC-8, FR-7): every control shows a focus outline, in dark and light",
     const order = [
       "#check-button",
       "#format-button",
-      'input[name="indent"]:checked',
+      "#indent", // a menu since spec 013 FR-4
       "#minify-button",
       "#tree-button",
-      "#theme-light",
-      "#theme-dark",
+      "#theme-toggle", // one button since spec 013 FR-5
       "#file-input",
       "#input-panel .full-screen-button",
       "#input-text",
@@ -207,6 +207,15 @@ test("E10 (AC-8, FR-7): every control shows a focus outline, in dark and light",
     for (const selector of order) {
       await page.keyboard.press("Tab");
       const focused = page.locator(selector).first();
+      await expect(focused).toBeFocused();
+      if (selector === "#input-text") {
+        // A text box shows focus by its heading line instead of an outline (spec 013 FR-13).
+        await expect(page.locator("#input-panel .panel-head")).toHaveCSS(
+          "border-bottom-width",
+          "2px",
+        );
+        continue;
+      }
       const outline = await focused.evaluate((el) => getComputedStyle(el).outlineStyle);
       expect(outline, `${scheme}: ${selector}`).not.toBe("none");
     }
@@ -235,8 +244,8 @@ test("E12 (AC-10, NFR-1): text, buttons and focus meet the contrast rule in both
       contrast(secondary.text, secondary.background),
       `${scheme} secondary button`,
     ).toBeGreaterThanOrEqual(4.5);
-    const intro = await colours(page, ".intro");
-    expect(contrast(intro.text, intro.background), `${scheme} intro text`).toBeGreaterThanOrEqual(
+    const intro = await colours(page, ".status-privacy"); // the intro line's successor (spec 013 FR-9)
+    expect(contrast(intro.text, intro.background), `${scheme} status text`).toBeGreaterThanOrEqual(
       4.5,
     );
     const focusHex = await page.evaluate(() =>
@@ -257,17 +266,25 @@ function rgbOf(hex: string): string {
   return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
 }
 
-test("E13 (NFR-2): body text is at least 16 px and buttons at least 44 px high at 390 px", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const fontSize = await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
-  expect(fontSize).toBeGreaterThanOrEqual(16);
-  for (const name of ["Check JSON", "Format JSON", "Minify JSON", "Show tree"]) {
-    const box = await page.getByRole("button", { name }).boundingBox();
-    expect(box?.height ?? 0, name).toBeGreaterThanOrEqual(44);
-  }
+// 44-pixel controls are a touch-screen rule since spec 012 FR-4; a mouse gets compact sizes.
+test.describe("touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("E13 (NFR-2): body text is at least 14.4 px and buttons at least 44 px high at 390 px", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const fontSize = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.body).fontSize),
+    );
+    // 14.4 px since spec 013 FR-14 (10% smaller); touch keeps 44 px buttons.
+    expect(fontSize).toBeGreaterThanOrEqual(14.4);
+    for (const name of ["Check JSON", "Format JSON", "Minify JSON", "Show tree"]) {
+      const box = await page.getByRole("button", { name }).boundingBox();
+      expect(box?.height ?? 0, name).toBeGreaterThanOrEqual(44);
+    }
+  });
 });
 
 test("E15 (FR-2): one output panel, and it holds only the newest result", async ({ page }) => {
@@ -287,16 +304,17 @@ test("E17 (FR-3): the indent choice sits with Format JSON and sets its indent", 
 }) => {
   await page.goto("/");
   await page.getByLabel("Paste JSON").fill('{"a":1}');
-  await page.getByRole("radio", { name: "4 spaces" }).check();
+  await page.getByRole("combobox", { name: "Indent" }).selectOption({ label: "4 spaces" });
   await page.getByRole("button", { name: "Format JSON" }).click();
   await expect(page.getByLabel("Formatted JSON")).toHaveValue('{\n    "a": 1\n}');
   const format = await boxOf(page, ".format-group");
-  const indent = await boxOf(page, ".indent-choice");
+  const indent = await boxOf(page, "#indent");
   expect(Math.abs(format.y - indent.y)).toBeLessThan(60);
 });
 
-// Spec 008 FR-3 replaces spec 006 FR-3: one pill family; only Check JSON is filled with primary.
-test("E22 (spec 008 FR-3): buttons share one height, only Check JSON is filled, and the indent choice is joined", async ({
+// Spec 008 FR-3 replaces spec 006 FR-3: one button family. Spec 013 FR-1 makes all four actions
+// plain, none filled; the indent choice is a menu (FR-4).
+test("E22 (spec 008 FR-3): buttons share one height, none is filled, and the indent menu sits with Format", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -314,8 +332,8 @@ test("E22 (spec 008 FR-3): buttons share one height, only Check JSON is filled, 
     if (bg === rgbOf(primaryHex)) filled.push(name);
   }
   expect(new Set(heights).size).toBe(1);
-  expect(filled).toEqual(["Check JSON"]);
-  const segmented = await boxOf(page, ".indent-choice .segmented");
+  expect(filled).toEqual([]);
+  const segmented = await boxOf(page, "#indent");
   const format = await boxOf(page, "#format-button");
   expect(Math.abs(segmented.y - format.y)).toBeLessThan(60);
 });
@@ -344,10 +362,11 @@ test("E23 (AC-12, FR-12): the switch overrides the computer's setting", async ({
   });
   const page = await context.newPage();
   await page.goto("/");
-  await page.getByRole("button", { name: "Light" }).click();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
   // The colours fade over 250 ms (spec 006 FR-5), so the check waits for the end colour.
   await expect(page.locator("body")).toHaveCSS("background-color", SCHEME_BACKGROUND.light);
-  await expect(page.getByRole("button", { name: "Light" })).toHaveAttribute("aria-pressed", "true");
+  // One theme button since spec 013 FR-5: it now offers the other theme.
+  await expect(page.locator("#theme-toggle")).toHaveAccessibleName("Switch to dark theme");
   await context.close();
 });
 
@@ -360,7 +379,7 @@ test("E24 (AC-12, FR-9, FR-12): the choice survives a reload, and only the choic
   });
   const page = await context.newPage();
   await page.goto("/");
-  await page.getByRole("button", { name: "Light" }).click();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
   await page.reload();
   await expect(page.locator("body")).toHaveCSS("background-color", SCHEME_BACKGROUND.light);
 

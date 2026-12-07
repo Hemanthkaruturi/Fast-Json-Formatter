@@ -7,25 +7,31 @@ import { expect, test } from "@playwright/test";
 
 const SAMPLE = path.resolve(__dirname, "../data/sample-10000-records.json");
 
-test("E12 (AC-12, NFR-4): no sideways scroll, text 16 px, buttons 44 px at each width", async ({
-  page,
-}) => {
-  for (const width of [390, 1280, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const sizes = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-      font: parseFloat(getComputedStyle(document.body).fontSize),
-      // Hidden buttons (such as the Tree / Graph switch before a tree, spec 009) take no space.
-      buttons: Array.from(document.querySelectorAll("button"))
-        .filter((b) => b.checkVisibility())
-        .map((b) => b.getBoundingClientRect().height),
-    }));
-    expect(sizes.scroll, `${width}`).toBe(sizes.client);
-    expect(sizes.font).toBeGreaterThanOrEqual(16);
-    for (const h of sizes.buttons) expect(h, `${width}`).toBeGreaterThanOrEqual(44);
-  }
+// 44-pixel controls are a touch-screen rule since spec 012 FR-4; a mouse gets compact sizes.
+test.describe("touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("E12 (AC-12, NFR-4): no sideways scroll, text 14.4 px, buttons 44 px at each width", async ({
+    page,
+  }) => {
+    for (const width of [390, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const sizes = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+        font: parseFloat(getComputedStyle(document.body).fontSize),
+        // Hidden buttons (such as the Tree / Graph switch before a tree, spec 009) take no space.
+        buttons: Array.from(document.querySelectorAll("button"))
+          .filter((b) => b.checkVisibility())
+          .map((b) => b.getBoundingClientRect().height),
+      }));
+      expect(sizes.scroll, `${width}`).toBe(sizes.client);
+      // Body text is 14.4 px since spec 013 FR-14 (10% smaller); touch keeps 44 px buttons.
+      expect(sizes.font).toBeGreaterThanOrEqual(14.4);
+      for (const h of sizes.buttons) expect(h, `${width}`).toBeGreaterThanOrEqual(44);
+    }
+  });
 });
 
 test.describe("with motion on", () => {
@@ -37,8 +43,9 @@ test.describe("with motion on", () => {
     for (let round = 0; round < 2; round += 1) {
       await page.getByRole("button", { name: "Format JSON" }).click();
       // The work starts after the busy mark is drawn (spec 007 FR-7), so wait for the fade to begin.
+      // A successful Format shows only its output, which fades in (spec 013 FR-11).
       const fade = () =>
-        page.locator("#result").evaluate((el) =>
+        page.locator("#output-area").evaluate((el) =>
           el.getAnimations().map((a) => ({
             name: (a as CSSAnimation).animationName,
             ms: Number(a.effect?.getTiming().duration),

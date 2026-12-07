@@ -15,8 +15,13 @@ const MARGIN = 24; // px kept between the picture and the viewport edge
  */
 export function createViewport(viewport, world) {
   const state = { x: MARGIN, y: MARGIN, scale: 1, width: 0, height: 0, drag: null };
+  const controls = zoomButtons(
+    (factor) => zoomAtCentre(factor),
+    () => fit(),
+  );
   const apply = () => {
     world.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+    controls.level.textContent = `${Math.round(state.scale * 100)}%`;
   };
   const zoomAt = (factor, px, py) => {
     const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, state.scale * factor));
@@ -40,7 +45,8 @@ export function createViewport(viewport, world) {
     apply();
   };
 
-  viewport.replaceChildren(zoomButtons(zoomAtCentre, fit), world);
+  viewport.replaceChildren(controls.group, world);
+  apply();
   listenForDrag(viewport, state, apply);
   viewport.addEventListener(
     "wheel",
@@ -95,23 +101,28 @@ export function createViewport(viewport, world) {
   };
 }
 
+/** One small group in the corner: Zoom out, the zoom level, Zoom in, Fit (spec 013 FR-8). */
 function zoomButtons(zoomAtCentre, fit) {
   const group = document.createElement("div");
   group.className = "graph-controls";
-  const actions = [
-    ["+", "Zoom in", () => zoomAtCentre(STEP)],
-    ["−", "Zoom out", () => zoomAtCentre(1 / STEP)],
-    ["Fit", "Fit", fit],
-  ];
-  for (const [text, name, run] of actions) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = text;
-    button.setAttribute("aria-label", name);
-    button.addEventListener("click", run);
-    group.append(button);
-  }
-  return group;
+  const button = (text, name, run) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = text;
+    b.setAttribute("aria-label", name);
+    b.addEventListener("click", run);
+    return b;
+  };
+  const level = document.createElement("span");
+  level.className = "graph-zoom-level";
+  level.setAttribute("aria-label", "Zoom level");
+  group.append(
+    button("−", "Zoom out", () => zoomAtCentre(1 / STEP)),
+    level,
+    button("+", "Zoom in", () => zoomAtCentre(STEP)),
+    button("Fit", "Fit", fit),
+  );
+  return { group, level };
 }
 
 /** Dragging the background (not a box or a button) moves the picture; a finger works the same way. */

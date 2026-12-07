@@ -65,8 +65,10 @@ function wrappedRows(style, lineHeight) {
   const width = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const estimate = Math.max(1, width / probe.measureText("0").width);
   const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-  // Chrome trims part of the bottom padding from the scroll height, never adds; so round up.
-  const realRows = Math.ceil((box.scrollHeight - padding) / lineHeight - 0.01);
+  // Chrome trims part of the bottom padding from the scroll height (a small fraction of a row), and on
+  // tens of thousands of rows its scroll height drifts by several pixels either way; the nearest whole
+  // row is right in both cases, where rounding up was a row too many on some widths.
+  const realRows = Math.round((box.scrollHeight - padding) / lineHeight);
   let low = estimate * 0.9;
   let high = estimate * 1.1;
   const long = lengths.filter((length) => length > low);
@@ -134,6 +136,8 @@ function recount() {
   box.setAttribute("wrap", wrap ? "soft" : "off");
   gutter.parentElement.classList.toggle("is-wrapped", wrap);
   gutter.dataset.lines = String(lines);
+  // The status bar shows the same count (spec 013 FR-9).
+  box.dispatchEvent(new CustomEvent("lines", { detail: { count: lines } }));
   drawSoon();
 }
 

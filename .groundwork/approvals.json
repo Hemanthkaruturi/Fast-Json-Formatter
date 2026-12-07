@@ -130,14 +130,14 @@
     "changes": 0
   },
   "specs/007-workspace-layout/spec.md": {
-    "hash": "434d2e54f4675e372d8f1009767ff180473a1932264492a66f34b2da0eab3d70",
+    "hash": "684d8ada1057deaa75f224f076a4b2cfed16e775adaca645a375ac3ad9fb8c8a",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T09:41:46+0000"
+        "at": "2026-12-07T15:03:07+0000"
       }
     ],
-    "changes": 1
+    "changes": 3
   },
   "DECISIONS/RFC-0008-material-theme.md": {
     "hash": "1a56bbba35b5865cc2b37b91999f4a53a3fdbd3155056c23545fd85677143b27",
@@ -150,14 +150,14 @@
     "changes": 0
   },
   "specs/008-material-theme/spec.md": {
-    "hash": "89080e26bc4dc1ea0c148752d6579445cb80e19394d48eab79cdc4c7af9965eb",
+    "hash": "6b2e43ece46732a1d9a5bb09898890959cc36ad1c756b9bd0444264159ced6b2",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T09:57:34+0000"
+        "at": "2026-12-07T15:03:28+0000"
       }
     ],
-    "changes": 2
+    "changes": 5
   },
   "DECISIONS/RFC-0009-graph-view.md": {
     "hash": "28b6a05ac45474471bb20094dcebaebbb6c3eb62a22e582da24c1c8834c3a949",
@@ -170,14 +170,14 @@
     "changes": 1
   },
   "specs/009-graph-view/spec.md": {
-    "hash": "168704ff4edc846563489a37834187fc367654362413314fbbd3c0d40735a3ee",
+    "hash": "718acc669dd20844418e3a2f023f3d5578f5e765c21027a7c0bd55caaaa86df9",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-04T10:07:28+0000"
+        "at": "2026-12-07T15:04:37+0000"
       }
     ],
-    "changes": 0
+    "changes": 2
   },
   "DECISIONS/RFC-0011-app-name.md": {
     "hash": "ad53f91e13da2d26ea64ec898adb70665cf52c898780b24b8978bc44a8dc39f8",
@@ -190,14 +190,14 @@
     "changes": 0
   },
   "specs/010-app-name/spec.md": {
-    "hash": "79e3dba4f201c942ed4fa02a6caad5429b1432b3f541e29c586978a7f523fc6b",
+    "hash": "81c9c502636b808c53db58fe02ba68160a58fbdd4a86119e9da228b62cca167d",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-07T11:12:47+0000"
+        "at": "2026-12-07T15:02:38+0000"
       }
     ],
-    "changes": 0
+    "changes": 1
   },
   "DECISIONS/RFC-0012-panel-full-screen.md": {
     "hash": "1180baefc9a94637dda58e3b76d6a6883aed257f7677abf2a40f3ee477ba7d1a",
@@ -210,13 +210,63 @@
     "changes": 0
   },
   "specs/011-panel-full-screen/spec.md": {
-    "hash": "c798ce35da737c1edf4bdce680638b9f0d693c4bc73bc4b6831dd8d7607fc7c8",
+    "hash": "05831357be037619f3e710e6efbedd967716c07ede520d32544491884ccb5bdb",
     "signers": [
       {
         "who": "karuturihemanth@gmail.com",
-        "at": "2026-12-07T11:35:18+0000"
+        "at": "2026-12-07T15:05:09+0000"
+      }
+    ],
+    "changes": 3
+  },
+  "DECISIONS/RFC-0013-compact-layout.md": {
+    "hash": "cece0d5f89bdb1c4ec0f8231026da66b30f6b488adbb977ac1fea2cdebdf6ba4",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-07T13:25:09+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "specs/012-compact-layout/spec.md": {
+    "hash": "86fe95098bfa1e9a5376d7dd8b4eb8aa06e8901346960fc15ba17d85b5e30d00",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-07T15:05:52+0000"
       }
     ],
     "changes": 2
+  },
+  "DECISIONS/RFC-0014-quiet-pro-look.md": {
+    "hash": "3f7ed3e447d6a85a92f18323c6294e69878af7d3d4dac9e45ce59b812eaad599",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-07T14:38:24+0000"
+      }
+    ],
+    "changes": 0
+  },
+  "specs/013-quiet-pro-look/spec.md": {
+    "hash": "a3f0e9b8038d9902976c23410bfaf91d22d9c7f95cbf31fe8a9f11f0dd2ffd5f",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-07T14:38:40+0000"
+      }
+    ],
+    "changes": 5
+  },
+  "DECISIONS/RFC-0010-tree-tools.md": {
+    "hash": "069f5396dd74f0c79a80ea6e08c72a8a5a768d407d255152ef6e669c24b1140f",
+    "signers": [
+      {
+        "who": "karuturihemanth@gmail.com",
+        "at": "2026-12-07T14:48:27+0000"
+      }
+    ],
+    "changes": 0
   }
 }

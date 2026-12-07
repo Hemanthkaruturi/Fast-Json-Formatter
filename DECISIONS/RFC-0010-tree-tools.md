@@ -1,7 +1,7 @@
 ---
 id: RFC-0010
 title: Tree Tools
-status: draft
+status: approved
 classification: internal
 signoffs_required: 1
 approvers: []
@@ -12,6 +12,7 @@ supersedes: []
 related_rfcs: [RFC-0004, RFC-0007]
 author: karuturihemanth@gmail.com
 created: 2026-12-04
+approved_by: [karuturihemanth@gmail.com]
 ---
 
 # RFC-0010 — Tree Tools

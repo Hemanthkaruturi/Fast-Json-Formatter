@@ -3,8 +3,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { contrast } from "./contrast";
 
-const fullButton = (page: Page, panel: "input" | "output") =>
-  page.locator(`#${panel}-panel .full-screen-button`);
+// By id: while full, the button sits in the top bar, not in its panel (spec 013 FR-7).
+const fullButton = (page: Page, panel: "input" | "output") => page.locator(`#${panel}-full-screen`);
 
 const box = async (page: Page, selector: string) => {
   const b = await page.locator(selector).first().boundingBox();
@@ -211,29 +211,34 @@ test("E8 (AC-7): keyboard opens with Enter or Space and focus stays on the butto
   await expect(button).toBeFocused();
 });
 
-test("E9 (AC-13): the button is 44 px and its icon and the line numbers meet contrast", async ({
-  page,
-}) => {
-  for (const scheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: scheme });
-    await page.goto("/");
-    const b = await box(page, "#output-panel .full-screen-button");
-    expect(b.width).toBeGreaterThanOrEqual(44);
-    expect(b.height).toBeGreaterThanOrEqual(44);
-    const colours = await page.evaluate(() => {
-      const css = (sel: string) => {
-        const el = document.querySelector(sel);
-        if (!el) throw new Error(`no element for ${sel}`);
-        return getComputedStyle(el);
-      };
-      return {
-        icon: css("#output-panel .full-screen-button").color,
-        panel: css("#output-panel").backgroundColor,
-        number: css(".line-numbers").color,
-        field: css(".line-numbers").backgroundColor,
-      };
-    });
-    expect(contrast(colours.icon, colours.panel), scheme).toBeGreaterThanOrEqual(3);
-    expect(contrast(colours.number, colours.field), scheme).toBeGreaterThanOrEqual(4.5);
-  }
+// 44-pixel controls are a touch-screen rule since spec 012 FR-4; a mouse gets compact sizes.
+test.describe("touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("E9 (AC-13): the button is 44 px and its icon and the line numbers meet contrast", async ({
+    page,
+  }) => {
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto("/");
+      const b = await box(page, "#output-panel .full-screen-button");
+      expect(b.width).toBeGreaterThanOrEqual(44);
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      const colours = await page.evaluate(() => {
+        const css = (sel: string) => {
+          const el = document.querySelector(sel);
+          if (!el) throw new Error(`no element for ${sel}`);
+          return getComputedStyle(el);
+        };
+        return {
+          icon: css("#output-panel .full-screen-button").color,
+          panel: css("#output-panel").backgroundColor,
+          number: css(".line-numbers").color,
+          field: css(".line-numbers").backgroundColor,
+        };
+      });
+      expect(contrast(colours.icon, colours.panel), scheme).toBeGreaterThanOrEqual(3);
+      expect(contrast(colours.number, colours.field), scheme).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });

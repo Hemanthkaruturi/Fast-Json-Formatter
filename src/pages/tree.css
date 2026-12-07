@@ -4,11 +4,11 @@
 .tree {
   --step: 1.25rem; /* indent per level */
   list-style: none;
-  margin: 1rem 0 0;
+  margin: 0;
   padding: 0.35rem 0;
   background: var(--field);
-  border: 1px solid var(--md-outline);
-  border-radius: 8px;
+  border: 0; /* flush in the panel (spec 013 FR-6) */
+  border-radius: 0;
   overflow: hidden;
 }
 .tree:empty {

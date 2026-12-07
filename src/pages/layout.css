@@ -1,42 +1,43 @@
-/* The workspace layout (spec 007): a slim title bar, one toolbar, and two panels that fill the window
-   from 62 rem wide and scroll inside. Below 62 rem the panels stack, input first. */
+/* The workspace layout (spec 007, made compact by spec 012): one top bar holding the name and the
+   actions, two panels that fill the window from 62 rem wide and scroll inside, and a one-line footer.
+   Below 62 rem the panels stack, input first. */
 
-.title-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1.25rem;
-  padding: 1rem 0 0.75rem; /* at most 72 px high from 1280 px wide (FR-1) */
-}
-
-.title-bar h1 {
+/* The name leads the top bar (spec 012 FR-1). */
+.toolbar h1 {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  padding: 0 0.5rem;
+  font-size: 1.25rem;
+  white-space: nowrap;
 }
 
-.brand-icon {
+/* The app logo: the user's icon and wordmark, its words coloured by the theme (spec 013 FR-15). */
+.brand-logo {
+  display: block;
   flex: none;
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: var(--md-primary);
-  stroke-width: 2.5;
-  stroke-linecap: round;
+  width: auto;
+  height: 32px;
+}
+.brand-logo .logo-json {
+  fill: var(--md-on-surface);
+}
+.brand-logo .logo-studio {
+  fill: var(--md-primary);
 }
 
-/* One toolbar: the actions first, then the file picker and the theme switch at the end (FR-2). */
+/* One bar: the name, the actions, then the theme switch at the right end (spec 007 FR-2, spec 012
+   FR-1). Margins and padding stay at 12 px or less so the panels start high (spec 012 FR-5, NFR-1). */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1rem;
-  padding: 0.5rem;
-  margin-bottom: 1rem;
+  gap: 0.5rem 1rem;
+  padding: 4px 6px;
+  margin: 8px 0 12px;
   background: var(--md-surface-container);
   border: 0; /* the shadow alone edges it (spec 008 FR-1) */
-  border-radius: 28px;
+  border-radius: 16px; /* as the panels; no pill (spec 013 FR-1) */
   box-shadow: var(--elevation-1);
 }
 .toolbar .actions,
@@ -51,6 +52,17 @@
 .toolbar .segmented button {
   padding: 0 0.75rem;
 }
+/* Thin lines between the name, the actions and the right end (spec 013 FR-2). The second one pushes
+   the right end over. */
+.bar-divider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: var(--md-outline-variant);
+}
+.actions + .bar-divider {
+  margin-left: auto;
+}
 .toolbar-end {
   display: flex;
   flex-wrap: wrap;
@@ -61,7 +73,7 @@
 
 .workspace {
   display: grid;
-  gap: 1.25rem;
+  gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -80,7 +92,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--md-outline-variant); /* the line above the content (spec 013 FR-6) */
+}
+/* While a text box in the panel has focus, the line turns primary and 2 px, 1 px taken from the
+   padding so nothing moves (spec 013 FR-13). */
+.card:has(textarea:focus-visible) .panel-head {
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--md-primary);
 }
 .panel-head h2 {
   margin: 0;
@@ -108,7 +127,9 @@
 }
 #result:empty {
   min-height: 0;
+  margin: 0;
   padding: 0;
+  border: 0;
 }
 #output-area:not([hidden]) {
   display: flex;
@@ -129,14 +150,21 @@
 /* Phone and narrow windows: input box at least 20 rem; the result panel at most 75% of the window,
    scrolling inside (FR-5). */
 @media (max-width: 61.99rem) {
-  .toolbar {
-    justify-content: flex-start;
+  /* The name takes its own row; the controls wrap below it (spec 012 FR-2). */
+  .toolbar h1 {
+    flex-basis: 100%;
+  }
+  .toolbar h1 + .bar-divider {
+    display: none; /* the name has its own row */
   }
   .editor {
     min-height: 20rem;
   }
   #output-panel {
     max-height: 75vh;
+  }
+  #output-panel.is-full {
+    max-height: none; /* full screen fills the window (spec 011 FR-2) */
   }
   #output-area textarea {
     min-height: 14rem;
@@ -171,11 +199,6 @@
   }
 }
 
-/* The result heading sits in a panel head beside its full-screen button, with the space it had alone. */
-#output-panel .panel-head {
-  margin-bottom: 1rem;
-}
-
 /* Full screen (spec 011 FR-2, FR-6): the toolbar is pinned to the window's top and the panel covers
    everything below it, over the title bar and the other panel; the page does not scroll meanwhile. */
 body.is-full {
@@ -184,25 +207,134 @@ body.is-full {
 body.is-full .toolbar {
   position: fixed;
   top: 0;
-  right: 1.5rem;
-  left: 1.5rem;
+  right: 0;
+  left: 0;
   z-index: 30;
   margin: 0;
-  border-radius: 0 0 28px 28px;
+  border-radius: 0;
 }
+/* One bar over edge-to-edge content: the heading row hides and its switch and exit button sit in the
+   bar; the panel starts at the bar's edge, so nothing behind shows (spec 013 FR-7). */
 .card.is-full {
   position: fixed;
-  top: calc(var(--toolbar-bottom, 0px) + 0.5rem);
+  top: var(--toolbar-bottom, 0px);
   right: 0;
   bottom: 0;
   left: 0;
   z-index: 20;
   min-height: 0;
   max-height: none;
-  border-radius: 28px 28px 0 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.card.is-full .panel-head {
+  display: none;
+}
+.bar-panel-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bar-panel-tools:empty {
+  display: none;
 }
 /* Shrinking back: stays above the other panel until the animation ends (FR-4). */
 .card.is-leaving {
   position: relative;
   z-index: 20;
+}
+
+/* The footer: a one-line status bar under the panels (spec 012 FR-3, spec 013 FR-9). */
+.page-footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 6px 4px 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.page-footer p {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis; /* a phone cuts the line rather than scrolling sideways (NFR-2) */
+}
+.status-counts {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The verdict: its word and a small dot in the result colours; after it, a thin separator. */
+.status-verdict:empty {
+  display: none;
+}
+.status-verdict::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-verdict::after {
+  content: "·";
+  margin: 0 0.4rem;
+  color: var(--muted);
+}
+.status-verdict[data-kind="valid"] {
+  color: var(--valid);
+}
+.status-verdict[data-kind="invalid"] {
+  color: var(--error);
+}
+.status-privacy .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Compact controls for a mouse (spec 012 FR-4, FR-8; 10% smaller by spec 013 FR-14). Touch and pointer-less devices keep the 44 px
+   base sizes, the safer default. */
+@media (pointer: fine) {
+  button,
+  .button-link,
+  .file-picker .file-label,
+  .segmented span,
+  .segmented button,
+  .menu {
+    height: 31px;
+    font-size: 13px; /* spec 013 FR-14 */
+  }
+  .toolbar button,
+  .toolbar .file-label,
+  .panel-head .file-label {
+    padding: 0 0.85rem;
+  }
+  .toolbar .segmented span,
+  .toolbar .segmented button,
+  .view-switch button {
+    padding: 0 0.7rem;
+  }
+  .icon {
+    width: 15px;
+    height: 15px;
+  }
+  .full-screen-button,
+  .icon-button {
+    width: 31px;
+  }
+  .full-screen-button .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .graph-controls button {
+    min-width: 31px;
+    padding: 0 0.7rem;
+  }
 }

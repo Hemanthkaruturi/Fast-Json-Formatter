@@ -96,28 +96,9 @@ button::before,
   transition: transform 180ms ease;
 }
 
-/* The snackbar slides up within 250 ms (spec 008 FR-8). */
-.snackbar {
-  transition:
-    opacity 200ms ease,
-    transform 220ms ease,
-    visibility 0s linear 220ms;
-  transform: translate(-50%, 1rem);
-}
-.snackbar.is-shown {
-  transition:
-    opacity 200ms ease,
-    transform 220ms ease;
-  transform: translate(-50%, 0);
-}
-
-/* Less motion asked for: no ripple, and the snackbar only fades. */
+/* Less motion asked for: no ripple. */
 @media (prefers-reduced-motion: reduce) {
   .ripple {
     display: none;
-  }
-  .snackbar,
-  .snackbar.is-shown {
-    transform: translate(-50%, 0);
   }
 }

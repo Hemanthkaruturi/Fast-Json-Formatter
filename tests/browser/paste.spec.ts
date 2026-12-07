@@ -15,7 +15,8 @@ test("AC-2: trailing comma in an object gives line 1, column 9", async ({ page }
 test("AC-3 and AC-10: an array of three shows Valid with 3 items", async ({ page }) => {
   await page.goto("/");
   await check(page, "[1, 2, 3]");
-  await expect(page.locator("#result")).toContainText("Valid");
+  // The verdict now shows in the status bar (spec 013 FR-9, FR-11).
+  await expect(page.locator(".status-verdict")).toHaveText("Valid JSON");
   await expect(page.locator("#result")).toContainText("Top-level items: 3");
 });
 

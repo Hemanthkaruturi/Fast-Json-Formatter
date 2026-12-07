@@ -47,23 +47,28 @@ test("E1 (AC-1, FR-1): Material colours in both themes", async ({ page }) => {
     for (const edged of ["#input-panel", "#output-panel", ".toolbar"]) {
       await expect(page.locator(edged)).toHaveCSS("border-top-width", "0px");
     }
-    await expect(page.locator("#check-button")).toHaveCSS("background-color", r.primary);
-    await expect(page.locator("#format-button")).toHaveCSS("background-color", r.secondary);
-    await expect(page.locator("#input-text")).toHaveCSS("border-top-color", r.outline);
+    // All four actions are plain buttons since spec 013 FR-1; Format JSON is a plain button and the text boxes are flush since spec 013 FR-1 and FR-6; the
+    // indent menu carries the text-field outline.
+    for (const id of ["#check-button", "#format-button"]) {
+      await expect(page.locator(id)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    }
+    await expect(page.locator("#indent")).toHaveCSS("border-top-color", r.outline);
     await expect(page.locator(".segmented").first()).toHaveCSS("border-top-color", r.outline);
   }
 });
 
-test("E1 (AC-1, FR-11): the current action has one 2 px primary ring", async ({ page }) => {
+// Spec 013 FR-3 replaced the ring with a tint; Check JSON is plain (FR-1), so it is tinted, not filled.
+test("E1 (AC-1, FR-11): the current action is marked without a ring", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await page.getByLabel("Paste JSON").fill('{"a": 1}');
   await page.getByRole("button", { name: "Check JSON" }).click();
   await expect(page.locator("#check-button")).toHaveClass(/is-current/);
   await page.mouse.move(0, 0); // hover adds its own shadow
-  await expect(page.locator("#check-button")).toHaveCSS(
-    "box-shadow",
-    `${ROLES.light.primary} 0px 0px 0px 2px`,
+  await expect(page.locator("#check-button")).toHaveCSS("box-shadow", "none");
+  await expect(page.locator("#check-button")).not.toHaveCSS(
+    "background-color",
+    ROLES.light.primary,
   );
 });
 
@@ -95,24 +100,26 @@ test("E3 (AC-3, FR-3): filled, tonal and outlined buttons with icons and unchang
     await expect(button).toHaveCount(1);
     const icon = button.locator('svg[aria-hidden="true"]');
     await expect(icon).toHaveCount(1);
-    expect((await icon.boundingBox())?.width).toBe(18);
+    // 18 px icons; 15 px with a mouse (spec 013 FR-14).
+    expect((await icon.boundingBox())?.width).toBe(15);
   }
   await expect(page.locator(".file-label")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(page.locator(".file-label")).toHaveCSS("border-top-width", "1px");
   await expect(page.locator(".file-label svg[aria-hidden='true']")).toHaveCount(1);
 });
 
+// The indent and theme switches became a menu and a button (spec 013 FR-4, FR-5); the Tree / Graph
+// switch is the segmented button left.
 test("E4 (AC-4, FR-4): the chosen segment is filled and shows a check", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await page.getByRole("radio", { name: "4 spaces" }).check();
-  const chosen = page.locator('input[value="4"] + span');
+  await page.getByLabel("Paste JSON").fill('{"a": 1}');
+  await page.getByRole("button", { name: "Show tree" }).click();
+  await page.getByRole("button", { name: "Graph" }).click();
+  const chosen = page.locator("#view-graph");
   await expect(chosen).toHaveCSS("background-color", ROLES.light.secondary);
   await expect(chosen.locator(".check")).toBeVisible();
-  await expect(page.locator('input[value="2"] + span .check')).toBeHidden();
-  await page.getByRole("button", { name: "Light" }).click();
-  await expect(page.locator("#theme-light .check")).toBeVisible();
-  await expect(page.locator("#theme-dark .check")).toBeHidden();
+  await expect(page.locator("#view-tree .check")).toBeHidden();
 });
 
 test("E6 (AC-6, FR-6): state layers of 8% on hover, 10% on focus and press", async ({ page }) => {
@@ -139,33 +146,8 @@ test("E6 (AC-6, FR-6): state layers of 8% on hover, 10% on focus and press", asy
   expect(bg).toMatch(/0\.08\)$/);
 });
 
-test("E7 (AC-7, FR-8): a snackbar repeats the result for about 4 s; none for a drawn tree", async ({
-  page,
-}) => {
-  await page.clock.install();
-  await page.goto("/");
-  await page.getByLabel("Paste JSON").fill('{"name": "Ada"}');
-  await page.getByRole("button", { name: "Format JSON" }).click();
-  const snackbar = page.locator("#snackbar");
-  await expect(snackbar).toHaveClass(/is-shown/);
-  await expect(snackbar).toHaveText(/^Formatted\. Size:/);
-  await expect(snackbar).toHaveAttribute("aria-hidden", "true");
-  await page.clock.runFor(3500);
-  await expect(snackbar).toHaveClass(/is-shown/);
-  await page.clock.runFor(1000);
-  await expect(snackbar).not.toHaveClass(/is-shown/);
-
-  await page.getByRole("button", { name: "Show tree" }).click();
-  await expect(page.getByRole("treeitem")).toHaveCount(1);
-  await expect(snackbar).not.toHaveClass(/is-shown/);
-});
-
-test("E12 (spec §7, FR-8): an error shows in the snackbar", async ({ page }) => {
-  await page.goto("/");
-  await page.getByLabel("Paste JSON").fill('{"a": 1,}');
-  await page.getByRole("button", { name: "Check JSON" }).click();
-  await expect(page.locator("#snackbar")).toHaveText(/^Invalid JSON\. Line 1, column 9/);
-});
+// E7 and E12 (the snackbar, FR-8) were retired with spec 013 FR-12, which removes the snackbar;
+// quiet.spec.ts E17 checks that none appears.
 
 test("E8 (AC-8, FR-9): no glow and no floating", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -234,7 +216,7 @@ test("E10 (AC-10, NFR-1): Material colour pairs meet the contrast rule", async (
 test.describe("with motion on", () => {
   test.use({ reducedMotion: "no-preference" });
 
-  test("E5 (AC-5, FR-5, FR-7): shadows rise on hover; ripples on a segment and the file button", async ({
+  test("E5 (AC-5, FR-5, FR-7): shadows rise on hover; ripples on a button and the file button", async ({
     page,
   }) => {
     await page.goto("/");
@@ -243,7 +225,7 @@ test.describe("with motion on", () => {
     await card.hover();
     await expect.poll(() => card.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(rest);
 
-    for (const selector of ['input[value="tab"] + span', ".file-label"]) {
+    for (const selector of ["#minify-button", ".file-label"]) {
       const target = page.locator(selector);
       const b = await target.boundingBox();
       if (!b) throw new Error(`no box for ${selector}`);
@@ -285,6 +267,6 @@ test.describe("with motion on", () => {
 
 test("E5 (FR-7): no ripple with reduced motion", async ({ page }) => {
   await page.goto("/");
-  await page.locator('input[value="tab"] + span').click();
+  await page.locator("#minify-button").click();
   await expect(page.locator(".ripple")).toHaveCount(0);
 });

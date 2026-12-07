@@ -1,5 +1,5 @@
-/* Material 3 look (spec 008): surfaces, buttons, segmented buttons, state layers, elevation and the
-   snackbar. Colours live in theme.css, layout in layout.css, the tree in tree.css, motion in
+/* Material 3 look (spec 008, made quiet by spec 013): surfaces, buttons, segmented buttons, state
+   layers and elevation. Colours live in theme.css, layout in layout.css, the tree in tree.css, motion in
    motion.css. */
 
 @font-face {
@@ -14,17 +14,23 @@
   box-sizing: border-box;
 }
 
+/* The whole page about 10% smaller, as at 90% browser zoom: every rem is 14.4 px, so text, headings and
+   code shrink together (spec 013 FR-14). */
+html {
+  font-size: 90%;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  padding: 0 1.5rem 1.5rem; /* full width, 24 px each side (spec 007 FR-3) */
+  padding: 0 12px 8px; /* full width, 12 px each side (spec 007 FR-3, spec 012 FR-5) */
   font-family:
     "Roboto",
     system-ui,
     -apple-system,
     "Segoe UI",
     sans-serif;
-  font-size: 1rem; /* body text is at least 16 px */
+  font-size: 1rem; /* 14.4 px (spec 013 FR-14) */
   line-height: 1.5;
   color: var(--text);
   background: var(--md-surface);
@@ -46,11 +52,27 @@ h2 {
   color: var(--muted);
 }
 
+/* Named for screen readers, not shown: the input's "Paste JSON" label (spec 012 FR-7). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Cards: Material elevated cards, 16 px corners, elevation 1 rising to 2 (FR-5). No border: a line next
    to the shadow drew a second edge beside the text-box outline (FR-1, spec Changes). */
+/* The panel is the only frame: its heading row and text blocks hold the 12 px padding, and the code
+   areas fill the rest edge to edge (spec 012 FR-5, spec 013 FR-6). */
 .card {
   min-width: 0;
-  padding: 1.5rem;
+  padding: 0;
+  overflow: hidden;
   background: var(--md-surface-container);
   border: 0;
   border-radius: 16px;
@@ -66,31 +88,30 @@ label {
   margin-bottom: 0.4rem;
 }
 
-/* Text boxes use Material's text-field outline (FR-1, spec Changes). */
+/* Text boxes sit flush in their panel: no outline or corners of their own (spec 013 FR-6). */
 textarea {
   display: block;
   width: 100%;
   min-height: 16rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.95rem;
-  line-height: 1.5;
+  /* Whole pixels: Chrome lays rows out on its own sub-pixel grid, so a fractional height (20.52 px at
+     the 90% scale of spec 013 FR-14) drifts from the line numbers' row math over thousands of rows. */
+  line-height: round(1.5em, 1px);
   padding: 0.8rem 0.9rem;
   color: var(--text);
   background: var(--field);
-  border: 1px solid var(--md-outline);
-  border-radius: 8px;
+  border: 0;
+  border-radius: 0;
   resize: vertical;
-}
-textarea:focus-visible {
-  border-color: var(--md-primary);
 }
 #output-area textarea {
   min-height: 14rem;
 }
 
-/* The input box with its line numbers (spec 011 FR-8). The box keeps its own outline and focus ring;
-   the numbers lie over its left padding, inside the border, with the box's font and line height so
-   each sits beside its line. Long lines scroll under the opaque numbers (FR-9). */
+/* The input box with its line numbers (spec 011 FR-8). The numbers lie over the box's left padding,
+   with its font and line height so each sits beside its line. Long lines scroll under the opaque
+   numbers (FR-9). */
 .editor {
   --gutter: calc(var(--digits, 1) * 1ch + 1.2rem);
   position: relative;
@@ -107,15 +128,14 @@ textarea:focus-visible {
 }
 .line-numbers {
   position: absolute;
-  top: 1px;
-  left: 1px;
+  top: 0;
+  left: 0;
   width: var(--gutter);
   overflow: hidden;
   background: var(--field);
-  border-radius: 7px 0 0 7px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.95rem;
-  line-height: 1.5;
+  line-height: round(1.5em, 1px); /* as the box's, row for row */
   text-align: right;
   color: var(--md-on-surface-variant);
   border-right: 1px solid var(--md-outline-variant);
@@ -193,8 +213,11 @@ textarea:focus-visible {
   align-items: center;
 }
 
-/* Buttons: fully rounded, 44 px, icon then name (FR-3). Tonal is the default; Check JSON is filled;
-   the file button is outlined. */
+/* Buttons: 6 px corners, 44 px, icon then name (spec 008 FR-3, spec 013 FR-1). Tonal is the default;
+   Check JSON is filled; the other actions are plain; the file button is outlined. */
+:root {
+  --radius: 6px;
+}
 button,
 .button-link,
 .file-picker .file-label {
@@ -212,23 +235,59 @@ button,
   color: var(--md-on-secondary-container);
   background: var(--md-secondary-container);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius);
   cursor: pointer;
   text-decoration: none;
 }
-.button-primary {
-  color: var(--md-on-primary);
-  background: var(--md-primary);
+/* Plain actions: no fill, border or shadow; the state layer alone answers hover and press (spec 013
+   FR-1). */
+.button-secondary {
+  color: var(--text);
+  background: transparent;
 }
 .file-picker .file-label {
   color: var(--md-primary);
   background: transparent;
   border: 1px solid var(--md-outline);
 }
-button:hover,
-.button-link:hover,
-.file-picker .file-label:hover {
-  box-shadow: var(--elevation-1);
+
+/* The indent menu: a plain native select with a drawn arrow in the text colour (spec 013 FR-4). */
+.menu {
+  height: 44px;
+  padding: 0 2rem 0 0.75rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text);
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    right 0.95rem center,
+    right 0.6rem center;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+  border: 1px solid var(--md-outline);
+  border-radius: var(--radius);
+  appearance: none;
+  cursor: pointer;
+}
+.menu option {
+  color: var(--text);
+  background: var(--md-surface-container);
+}
+
+/* Icon-only buttons (the theme button): square, plain. */
+.icon-button {
+  width: 44px;
+  padding: 0;
+  color: var(--md-on-surface-variant);
+  background: transparent;
+}
+/* The theme button shows the theme it switches to: a moon on a light page, a sun on a dark one. */
+#theme-toggle[data-shown="light"] .icon-sun,
+#theme-toggle[data-shown="dark"] .icon-moon {
+  display: none;
 }
 .icon {
   flex: none;
@@ -271,9 +330,11 @@ button:active::before,
   opacity: 0.1;
 }
 
-/* The current action: one 2 px primary ring until another action runs (spec 007 FR-6, spec 008 FR-11). */
+/* The current action: a light primary tint and primary text until another action runs (spec 007 FR-6,
+   spec 013 FR-3). */
 .toolbar button.is-current {
-  box-shadow: 0 0 0 2px var(--current);
+  color: var(--current);
+  background: color-mix(in srgb, var(--current) 12%, transparent);
 }
 
 /* The busy mark: a small spinner after the name (spec 007 FR-7). */
@@ -286,25 +347,11 @@ button:active::before,
   border-radius: 50%;
 }
 
-.indent-choice {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.6rem;
-  align-items: center;
-}
-.indent-choice legend {
-  font-weight: 500;
-  float: left;
-}
-
 /* Segmented buttons: one outlined group; the chosen part is filled and shows a check (FR-4). */
 .segmented {
   display: inline-flex;
   border: 1px solid var(--md-outline);
-  border-radius: 999px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .segmented label {
@@ -359,6 +406,7 @@ button:active::before,
 button:focus-visible,
 .button-link:focus-visible,
 textarea:focus-visible,
+.menu:focus-visible,
 .file-picker input:focus-visible + .file-label,
 .segmented input:focus-visible + span {
   outline: 3px solid var(--focus);
@@ -368,12 +416,24 @@ textarea:focus-visible,
 .segmented button:focus-visible {
   outline-offset: -3px;
 }
+/* A text box shows focus on its panel's heading line, not with a ring around it (spec 013 FR-13). */
+.card textarea:focus-visible {
+  outline: none;
+}
 
 .result {
+  margin: 8px 12px;
   min-height: 3rem;
   padding: 0.8rem 1rem;
   border: 1px solid transparent;
   border-radius: 12px;
+}
+/* Check JSON's plain summary line: no box (spec 013 FR-11). */
+.result.note {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
 }
 .result.valid {
   color: var(--valid);
@@ -395,35 +455,19 @@ textarea:focus-visible,
   color: var(--warning);
 }
 
-#output-area {
-  margin-top: 1rem;
+#output-area > label {
+  margin: 0;
+  padding: 8px 12px 4px;
 }
 .output-note {
-  margin: 0.5rem 0 0;
+  margin: 0;
+  padding: 0 12px;
   color: var(--warning);
 }
+.output-note:empty {
+  display: none;
+}
 #output-area .button-link {
-  margin-top: 0.75rem;
-}
-
-/* The snackbar: inverse surface, bottom centre, hidden from screen readers (FR-8). */
-.snackbar {
-  position: fixed;
-  left: 50%;
-  bottom: 1.5rem;
-  z-index: 10;
-  max-width: min(36rem, calc(100vw - 2rem));
-  padding: 0.85rem 1rem;
-  color: var(--md-inverse-on-surface);
-  background: var(--md-inverse-surface);
-  border-radius: 4px;
-  box-shadow: var(--elevation-2);
-  transform: translate(-50%, 0);
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-}
-.snackbar.is-shown {
-  visibility: visible;
-  opacity: 1;
+  align-self: flex-start;
+  margin: 8px 12px;
 }

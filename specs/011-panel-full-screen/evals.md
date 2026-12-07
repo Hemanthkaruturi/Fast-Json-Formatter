@@ -1,7 +1,7 @@
 ---
 id: 011-panel-full-screen
 spec: spec.md
-spec_version: c798ce35da737c1edf4bdce680638b9f0d693c4bc73bc4b6831dd8d7607fc7c8
+spec_version: 05831357be037619f3e710e6efbedd967716c07ede520d32544491884ccb5bdb
 status: passed
 created: 2026-12-07
 ---
@@ -13,7 +13,7 @@ created: 2026-12-07
 | E1 | Buttons present | 1280 × 800 and 390 × 844 | two buttons named `Full screen`, empty visible text, each inside a panel head | AC-1 | automated: `full-screen.spec.ts` |
 | E2 | Result full screen, toolbar works | 1280 × 800, `{"a":1}`, press Result's button, then Format JSON | toolbar top = 0 (±1 px); panel top = toolbar bottom (±16 px), panel bottom = window bottom (±1 px); result shows formatted text | AC-2 | automated |
 | E3 | Phone, scrolled | 390 × 844, scroll to bottom, press Input's button | toolbar top = 0; panel fills below it; page scroll locked | AC-2 | automated |
-| E4 | Exit by button and Esc | Input full screen | name reads `Exit full screen`; press it → panel back at its old box (±1 px); open again, Esc → back | AC-3 | automated |
+| E4 | Exit by button and Esc | Input full screen | name reads `Exit full screen` (the button sits in the top bar while full, spec 013 FR-7); press it → panel back at its old box (±1 px) with the button back in its heading; open again, Esc → back | AC-3 | automated |
 | E5 | Animation timing and reduced motion | normal motion: open; `reducedMotion: reduce`: open | a running animation of 200-300 ms on the panel; with reduce, no animation and the final box at once | AC-4 | automated (`page.emulateMedia`) |
 | E6 | State kept | tree with 2 rows opened and scrolled; graph zoomed in twice and dragged; input cursor at offset 5 | after open + close: same open rows and scrollTop, same graph transform string, same selectionStart and text | AC-5 | automated |
 | E7 | One at a time | Result full screen | the Input button is covered (`elementFromPoint` at its centre is not it) | AC-6 | automated |

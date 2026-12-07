@@ -83,3 +83,5 @@ As RFC-0007 §9.
 
 ## Changes
 - 2026-12-04: Amended by 008-material-theme (RFC-0008). FR-2: the file button and file name move from the toolbar to the input panel header (spec 008 FR-10). FR-8: the ripple now applies to every button and segment (spec 008 FR-7). FR-6 and FR-10 colours retuned to the Material palette (spec 008 FR-11). Re-approval needed.
+- 2026-12-07: Amended by 012-compact-layout (RFC-0013). FR-1 and FR-2: the title bar merges into the toolbar as one top bar; the intro sentence moves to a footer. NFR-2: the 44-pixel control height now applies to touch screens only; with a mouse, controls are 32 to 36 pixels (spec 012 FR-4). Re-approval needed.
+- 2026-12-07: Amended by 013-quiet-pro-look (RFC-0014). NFR-2: body text is 14.4 px (the page is 10% smaller, spec 013 FR-14); controls stay at least 44 px on touch screens. Re-approval needed.

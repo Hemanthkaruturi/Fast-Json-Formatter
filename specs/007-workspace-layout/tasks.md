@@ -1,7 +1,7 @@
 ---
 id: 007-workspace-layout
 spec: spec.md
-spec_version: 434d2e54f4675e372d8f1009767ff180473a1932264492a66f34b2da0eab3d70
+spec_version: 684d8ada1057deaa75f224f076a4b2cfed16e775adaca645a375ac3ad9fb8c8a
 plan: plan.md
 created: 2026-12-04
 ---

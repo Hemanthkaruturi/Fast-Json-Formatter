@@ -1,7 +1,7 @@
 ---
 id: 008-material-theme
 spec: spec.md
-spec_version: 89080e26bc4dc1ea0c148752d6579445cb80e19394d48eab79cdc4c7af9965eb
+spec_version: 6b2e43ece46732a1d9a5bb09898890959cc36ad1c756b9bd0444264159ced6b2
 plan: plan.md
 created: 2026-12-04
 ---

@@ -1,7 +1,7 @@
 ---
 id: 009-graph-view
 spec: spec.md
-spec_version: 168704ff4edc846563489a37834187fc367654362413314fbbd3c0d40735a3ee
+spec_version: 718acc669dd20844418e3a2f023f3d5578f5e765c21027a7c0bd55caaaa86df9
 created: 2026-12-04
 ---
 
@@ -21,7 +21,7 @@ This repo keeps its own structure (CODEMAP.md).
 - `src/core/tree.rs` (core): `tree_parts(bytes, parents)`, one scan, children per parent; same refusals as `tree_part`. Unit tests in `src/core/tests_tree.rs`.
 - `src/wiring/lib.rs` (wasm wrapper): `tree_children_json(bytes, parents: Vec<u32>)` returning `{kind, ok, parts: [[row…]…]}`, reusing `row_object` and the refusal objects.
 - `src/pages/graph.js` (new, page): build, layout, open/close, "+ N more", keyboard. `src/pages/graph-view.js` (new, page): viewport pan, zoom, Fit, keep-in-view; split to keep files under 400 lines.
-- `src/pages/graph.css` (new, page): boxes, headers, dots, lines, viewport, zoom buttons.
+- `src/pages/graph.css` (new, page): boxes, headers, dots, lines, viewport, zoom buttons (one bottom-right group with the zoom percentage since spec 013 FR-8).
 - `src/pages/index.html`, `src/pages/main.js`: the switch and the graph container; wire `drawGraph`.
 - `src/pages/theme.css`: the graph tokens. `src/pages/motion.css`: none needed (no new motion).
 - Tests: `tests/browser/graph.spec.ts` (new).

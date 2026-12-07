@@ -185,7 +185,9 @@ test("E11 (AC-6, FR-9): dragging the background moves the picture", async ({ pag
   await showGraph(page, SMALL);
   const view = await rect(page.locator("#graph-view"));
   const before = await worldPlace(page);
-  const [sx, sy] = [view.x + view.width - 20, view.y + view.height - 20];
+  // Bottom left is empty background: the boxes start top left and the zoom group sits bottom right
+  // (spec 013 FR-8).
+  const [sx, sy] = [view.x + 60, view.y + view.height - 60];
   await page.mouse.move(sx, sy);
   await page.mouse.down();
   await page.mouse.move(sx - 100, sy - 50, { steps: 5 });

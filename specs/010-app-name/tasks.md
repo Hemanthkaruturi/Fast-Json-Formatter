@@ -1,7 +1,7 @@
 ---
 id: 010-app-name
 spec: spec.md
-spec_version: 79e3dba4f201c942ed4fa02a6caad5429b1432b3f541e29c586978a7f523fc6b
+spec_version: 81c9c502636b808c53db58fe02ba68160a58fbdd4a86119e9da228b62cca167d
 plan: plan.md
 created: 2026-12-07
 ---

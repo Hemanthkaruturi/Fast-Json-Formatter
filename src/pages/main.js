@@ -14,6 +14,7 @@ import { drawGraph } from "./graph.js";
 import { resetCurrent, runAction } from "./feedback.js";
 import { setInputText, setupLineNumbers } from "./line-numbers.js";
 import { setupFullScreen } from "./full-screen.js";
+import { setVerdict, setupStatusBar, showFile } from "./status-bar.js";
 
 const MAX_BYTES = 100 * 1024 * 1024; // matches the core's limit
 const SHOW_LIMIT_BYTES = 5 * 1024 * 1024; // larger results are download only (FR-6)
@@ -40,6 +41,8 @@ const viewButtons = {
 };
 const fileNameText = document.getElementById("file-name");
 
+// Before the line numbers, which send their first count when set up.
+setupStatusBar(document.querySelector(".status-bar"), input);
 setupLineNumbers(input, document.querySelector("#input-panel .line-numbers"));
 setupFullScreen([document.getElementById("input-panel"), document.getElementById("output-panel")]);
 
@@ -70,23 +73,18 @@ let downloadUrl = null;
 // Draws the graph of the last tree the first time Graph is chosen; null once it is drawn or cleared.
 let pendingGraph = null;
 
-/** Human-readable size, e.g. "1.5 MB". */
-function formatSize(bytes) {
-  if (bytes < 1024) return `${bytes} bytes`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 /** Shows one validator answer in `box`. Only textContent is used, so input text can never run as markup. */
 function show(answer, box) {
+  // The status bar repeats the verdict; an empty or too-big input has none (spec 013 FR-9).
+  setVerdict(answer.kind === "valid" || answer.kind === "invalid" ? answer.kind : null);
   box.replaceChildren();
   const line = document.createElement("div");
 
+  // Valid: one plain line with the item count; the status bar has "Valid JSON" and the size, so
+  // together they still say all spec 001 FR-3 asks (spec 013 FR-11).
   if (answer.kind === "valid") {
-    box.className = "result valid";
-    line.textContent =
-      `Valid. Size: ${formatSize(answer.size_bytes)}. ` +
-      `Top-level items: ${answer.top_level_items}.`;
+    box.className = "result note";
+    line.textContent = `Top-level items: ${answer.top_level_items.toLocaleString("en-US")}`;
     box.append(line);
     if (answer.repeated_keys.length > 0) {
       const list = document.createElement("ul");
@@ -134,6 +132,7 @@ function showMessage(box, text, kind = "error") {
 
 /** Empties the output panel: the message, the text box, the download and the tree. */
 function clearOutput() {
+  setVerdict(null);
   result.className = "result";
   result.replaceChildren();
   outputArea.hidden = true;
@@ -173,7 +172,7 @@ function showOutput(bytes, fileName, output) {
     outputNote.textContent =
       "The result is too large to show here (over 5 MB). Download it instead.";
   }
-  showMessage(result, `${output.word}. Size: ${formatSize(bytes.byteLength)}.`, "valid");
+  // No success message: the status bar shows the verdict and size (spec 013 FR-11).
   replayAppear(outputArea);
 }
 
@@ -215,7 +214,7 @@ async function inputForAction() {
 }
 
 function selectedIndent() {
-  return document.querySelector('input[name="indent"]:checked').value;
+  return document.getElementById("indent").value;
 }
 
 async function onCheck() {
@@ -231,6 +230,7 @@ async function onConvert(run, output) {
   if (!source) return;
   const answer = run(source.bytes);
   if (answer.ok) {
+    setVerdict("valid");
     showOutput(answer.output, source.name, output);
   } else {
     show(answer, result);
@@ -247,6 +247,7 @@ async function onShowTree() {
     show(answer, result);
     return;
   }
+  setVerdict("valid");
   const tree = tree_json(source.bytes);
   if (tree.kind === "tree_not_shown") {
     showMessage(result, "The tree is not shown for input over 5 MB.", "warning");
@@ -302,7 +303,9 @@ fileInput.addEventListener("change", async () => {
     }
   }
   // The user may have picked another file while this one was read; only the latest file is shown.
-  if (currentFile === file) setInputText(text);
+  if (currentFile !== file) return;
+  setInputText(text);
+  showFile(file.size > SHOW_LIMIT_BYTES ? file.name : null, file.size);
 });
 
 // Every action runs through runAction, which shows the busy and current marks (spec 007).
@@ -320,21 +323,29 @@ for (const [choice, button] of Object.entries(viewButtons)) {
   button.addEventListener("click", () => showView(choice));
 }
 
-// The light/dark switch (FR-12). The choice overrides the computer's setting and is saved in this
-// browser only: the value is "light" or "dark", never the input (FR-9).
+// The theme button (spec 005 FR-12, spec 013 FR-5). It switches to the other theme; the choice overrides
+// the computer's setting and is saved in this browser only: the value is "light" or "dark", never the
+// input (FR-9).
 const THEME_KEY = "theme";
-const themeButtons = {
-  light: document.getElementById("theme-light"),
-  dark: document.getElementById("theme-dark"),
-};
+const themeToggle = document.getElementById("theme-toggle");
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+let themeChoice = null;
+
+/** The theme on screen: the saved choice, else the computer's setting. */
+function shownTheme() {
+  return themeChoice ?? (systemDark.matches ? "dark" : "light");
+}
 
 function applyTheme(choice) {
+  themeChoice = choice;
   const root = document.documentElement;
   root.classList.remove("theme-light", "theme-dark");
   if (choice) root.classList.add(`theme-${choice}`);
-  for (const [name, button] of Object.entries(themeButtons)) {
-    button.setAttribute("aria-pressed", String(name === choice));
-  }
+  const other = shownTheme() === "dark" ? "light" : "dark";
+  const name = `Switch to ${other} theme`;
+  themeToggle.setAttribute("aria-label", name);
+  themeToggle.title = name;
+  themeToggle.dataset.shown = shownTheme();
 }
 
 function savedTheme() {
@@ -356,11 +367,12 @@ function saveTheme(choice) {
   }
 }
 
-for (const [choice, button] of Object.entries(themeButtons)) {
-  button.addEventListener("click", () => {
-    applyTheme(choice);
-    saveTheme(choice);
-  });
-}
+themeToggle.addEventListener("click", () => {
+  const next = shownTheme() === "dark" ? "light" : "dark";
+  applyTheme(next);
+  saveTheme(next);
+});
+// With no saved choice, the button follows the computer when its setting changes.
+systemDark.addEventListener("change", () => applyTheme(themeChoice));
 
 applyTheme(savedTheme());

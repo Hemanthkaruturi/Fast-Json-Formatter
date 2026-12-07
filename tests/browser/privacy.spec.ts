@@ -17,7 +17,8 @@ test("AC-8 and E37: no request carries the input and only same-origin requests a
   await page.goto("/");
   await page.getByLabel("Paste JSON").fill(SECRET);
   await page.getByRole("button", { name: "Check JSON" }).click();
-  await expect(page.locator("#result")).toContainText("Valid");
+  // The verdict now shows in the status bar (spec 013 FR-9, FR-11).
+  await expect(page.locator(".status-verdict")).toHaveText("Valid JSON");
 
   for (const url of requests) expect(new URL(url).origin).toBe(origin); // E36: no third-party code
   for (const body of bodies) expect(body).not.toContain("secret-token-7731");
@@ -31,7 +32,8 @@ test("AC-11 and E38: nothing from the input is stored or logged", async ({ page 
   await page.goto("/");
   await page.getByLabel("Paste JSON").fill(SECRET);
   await page.getByRole("button", { name: "Check JSON" }).click();
-  await expect(page.locator("#result")).toContainText("Valid");
+  // The verdict now shows in the status bar (spec 013 FR-9, FR-11).
+  await expect(page.locator(".status-verdict")).toHaveText("Valid JSON");
 
   const stored = await page.evaluate(() => ({
     local: JSON.stringify({ ...localStorage }),

@@ -83,3 +83,4 @@ As RFC-0012 §9.
 ## Changes
 - 2026-12-07: FR-2 and AC-2 reworded. Found while planning: FR-2 said the panel covers "the area below the toolbar" and also the title bar, which sits above the toolbar; on phones a scrolled page could also hide the toolbar. User chose: in full screen the toolbar is pinned to the window's top and the panel fills the rest.
 - 2026-12-07: FR-9 and AC-9 amended. Found while building: with no wrapping, a 4.6 MB one-line input froze the page for about 2 s and broke spec 004's 2-second tree target (3.5-4.9 s measured; 0.7 s with wrapping). User chose: wrap only while a line is over 1 MB; numbers then sit at each line's first row. This narrows RFC-0012 §4's "long lines no longer wrap".
+- 2026-12-07: Amended by 013-quiet-pro-look (RFC-0014). FR-1 to FR-3: while full, the heading row hides and the exit button (and the Tree / Graph switch) sit in the top bar; content fills edge to edge (spec 013 FR-7). Re-approval needed.
