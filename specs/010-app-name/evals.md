@@ -2,7 +2,7 @@
 id: 010-app-name
 spec: spec.md
 spec_version: 79e3dba4f201c942ed4fa02a6caad5429b1432b3f541e29c586978a7f523fc6b
-status: not-run
+status: passed
 created: 2026-12-07
 ---
 

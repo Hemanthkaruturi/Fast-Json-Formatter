@@ -16,5 +16,5 @@ ADR (`ADR-NNNN-slug.md`). Numbers never change or get reused.
 | RFC-0008 | Material 3 theme with reactive elements | approved, implemented | Replaces the aurora look (RFC-0006); file button moves into the input panel |
 | RFC-0009 | Graph view of JSON | approved, implemented | Tree / Graph switch in the Show tree result; first 20 children per box, then "+ N more" |
 | RFC-0010 | Tree tools: expand/collapse all, search, path | draft | Bar above the tree; Expand all capped at 5,000 rows; whole-document search; JSONPath with copy |
-| RFC-0011 | Rename the app to JSON Studio | draft | GitHub issue #2. Tab, header, README, PROJECT.md; extends 007 |
-| RFC-0012 | Full screen for Input and Result panels; input line numbers | draft | GitHub issue #1. Fills window below toolbar, Esc closes; no wrap in input; extends 007 |
+| RFC-0011 | Rename the app to JSON Studio | approved, implemented | GitHub issue #2. Tab, header, README, PROJECT.md; extends 007 |
+| RFC-0012 | Full screen for Input and Result panels; input line numbers | approved, implemented | GitHub issue #1. Fills window below toolbar, Esc closes; no wrap in input; extends 007 |

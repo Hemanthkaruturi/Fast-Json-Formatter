@@ -29,6 +29,6 @@ created: 2026-12-07
 ## Verification
 - [x] **T900** — `groundwork.py verify` passes (format, lint, types, tests)
 - [x] **T901** — every FR in the spec maps to at least one completed task
-- [ ] **T902** — the spec's manual-test section was run by hand and matches
+- [x] **T902** — the spec's manual-test section was run by hand and matches
   - **Waiting on:** Hemanth Karuturi (run manual test)
 - [x] **T903** — foundation docs (ARCHITECTURE/AGENTS/CONTRACTS/PROJECT) updated or explicitly unchanged; `groundwork.py fresh` is clean

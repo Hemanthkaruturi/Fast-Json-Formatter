@@ -2,7 +2,7 @@
 id: 011-panel-full-screen
 spec: spec.md
 spec_version: c798ce35da737c1edf4bdce680638b9f0d693c4bc73bc4b6831dd8d7607fc7c8
-status: not-run
+status: passed
 created: 2026-12-07
 ---
 

@@ -1,7 +1,7 @@
 ---
 id: 002-full-screen-reopen
 title: Reopening a panel while it shrinks back leaves it short of full screen
-status: fixed
+status: closed
 severity: medium
 classification: code-bug
 violates: [FR-2@011-panel-full-screen, AC-2@011-panel-full-screen, FR-4@011-panel-full-screen]
@@ -49,4 +49,4 @@ In `open()` in `src/pages/full-screen.js`, remove `is-leaving` before adding `is
 - Opening the other panel during the first panel's shrink — not covered: the other panel's button is under the shrinking panel (raised by `is-leaving`), and the click handler only opens when no panel is full; its `is-leaving` is removed by its own finish, which is not cancelled.
 
 ## 7. Verification
-Before the fix the bug 002 test failed (panel kept `is-leaving`). After it, the full-screen tests passed 100 of 100 runs (each test 10 times), and `groundwork.py verify` passed format, lint, types and every Rust and browser test. Not checked by hand yet: pressing the button twice quickly in a real browser. Docs unchanged: the fix changes no described behaviour.
+Before the fix the bug 002 test failed (panel kept `is-leaving`). After it, the full-screen tests passed 100 of 100 runs (each test 10 times), and `groundwork.py verify` passed format, lint, types and every Rust and browser test. Checked by hand by Hemanth Karuturi on 2026-12-07 on the live site: everything works as expected. Docs unchanged: the fix changes no described behaviour.

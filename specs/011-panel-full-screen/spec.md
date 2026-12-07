@@ -8,7 +8,7 @@ author: karuturihemanth@gmail.com
 requested_by: Hemanth Karuturi
 owner: karuturihemanth@gmail.com
 implemented_by: [karuturihemanth@gmail.com]
-support: []
+support: [Hemanth Karuturi]
 extends: [007-workspace-layout]
 depends_on: []
 builds_against: []
