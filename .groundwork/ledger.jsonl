@@ -53,3 +53,5 @@
 {"ts": "2026-12-07T11:16:11+0000", "event": "implemented", "ref": "010-app-name", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
 {"ts": "2026-12-07T11:18:34+0000", "event": "created", "ref": "011-panel-full-screen", "by": "karuturihemanth@gmail.com"}
 {"ts": "2026-12-07T11:54:59+0000", "event": "implemented", "ref": "011-panel-full-screen", "by": "karuturihemanth@gmail.com", "via": "claude-code"}
+{"ts": "2026-12-07T12:54:49+0000", "event": "created", "ref": "bugs/002-full-screen-reopen", "by": "karuturihemanth@gmail.com"}
+{"ts": "2026-12-07T12:57:27+0000", "event": "fixed", "ref": "bugs/002-full-screen-reopen", "by": "karuturihemanth@gmail.com", "via": "claude-code"}

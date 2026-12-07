@@ -47,6 +47,8 @@ function label(button, name) {
 
 function open(panel, button) {
   const from = panel.getBoundingClientRect();
+  // A reopen during the shrink back cancels that animation, whose finish would have removed this.
+  panel.classList.remove("is-leaving");
   document.body.classList.add("is-full");
   panel.classList.add("is-full");
   placeBelowToolbar();

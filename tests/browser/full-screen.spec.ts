@@ -107,6 +107,30 @@ test("E5 (AC-4): the panel grows in about 250 ms, and at once with reduced motio
   expect(Math.abs(full.y + full.height - 800)).toBeLessThanOrEqual(1);
 });
 
+test("bug 002 (AC-2, AC-4): reopening while the panel still shrinks back fills the window", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const button = fullButton(page, "output");
+  await button.click();
+  await page
+    .locator("#output-panel")
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  // Close and reopen in one task, so the reopen surely lands inside the 250 ms shrink.
+  await button.evaluate((b: HTMLButtonElement) => {
+    b.click();
+    b.click();
+  });
+  await page
+    .locator("#output-panel")
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  await expect(page.locator("#output-panel")).not.toHaveClass(/is-leaving/);
+  const full = await box(page, "#output-panel");
+  expect(Math.abs(full.y + full.height - 800)).toBeLessThanOrEqual(1);
+});
+
 test("E6 (AC-5): tree rows, graph view and input cursor are kept", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
